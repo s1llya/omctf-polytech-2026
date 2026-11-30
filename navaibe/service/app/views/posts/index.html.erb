@@ -1,0 +1,63 @@
+<div class="box">
+  <div class="box__header">
+    <span>Новости</span>
+    <% if user_signed_in? %>
+      <%= link_to "Новая запись", new_post_path, class: "box__header-link" %>
+    <% end %>
+  </div>
+
+  <div class="box__body">
+    <div class="feed-tabs">
+      <span class="feed-tabs__tab feed-tabs__tab--active">Новости</span>
+      <%= link_to "Моя стена", profile_path, class: "feed-tabs__tab" %>
+      <%= link_to "Друзья", friends_path, class: "feed-tabs__tab" %>
+      <%= link_to "Музыка", music_path, class: "feed-tabs__tab" %>
+      <%= link_to "Игры", games_path, class: "feed-tabs__tab" %>
+    </div>
+
+    <% if @posts.any? %>
+      <% @posts.each do |post| %>
+        <article class="post-card" data-post-id="<%= post.id %>">
+          <div class="post-card__avatar">
+            <%= avatar_tag_for(post.user, size: :medium) %>
+          </div>
+
+          <div class="post-card__content">
+            <div class="post-card__head">
+              <%= link_to post.user.nickname, person_path(post.user.nickname), class: "post-card__author" %>
+              <span class="post-card__date"><%= human_time(post.created_at) %></span>
+              <%= visibility_badge(post) %>
+            </div>
+
+            <h2 class="post-card__title">
+              <%= link_to post.title, post_path(post) %>
+            </h2>
+
+            <p class="post-card__excerpt"><%= truncate(post.body, length: 260) %></p>
+
+            <div class="post-card__footer">
+              <%= link_to "Читать далее", post_path(post) %>
+              <span><%= russian_plural(post.comments_count, "комментарий", "комментария", "комментариев") %></span>
+            </div>
+          </div>
+        </article>
+      <% end %>
+
+      <div class="pagination">
+        <% if @has_prev %>
+          <%= link_to "← Назад", posts_path(page: @page - 1) %>
+        <% else %>
+          <span>← Назад</span>
+        <% end %>
+        <span>Страница <%= @page %></span>
+        <% if @has_next %>
+          <%= link_to "Вперёд →", posts_path(page: @page + 1) %>
+        <% else %>
+          <span>Вперёд →</span>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">Пока нет записей. Станьте первым, кто поделится настроением.</div>
+    <% end %>
+  </div>
+</div>

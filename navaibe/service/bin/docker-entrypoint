@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -e
+
+if [ -z "${SECRET_KEY_BASE:-}" ]; then
+  export SECRET_KEY_BASE="$(ruby -rsecurerandom -e 'print SecureRandom.hex(64)')"
+fi
+
+exec "$@"

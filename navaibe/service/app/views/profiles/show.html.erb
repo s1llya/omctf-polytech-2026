@@ -1,0 +1,68 @@
+<div class="box">
+  <div class="box__header">
+    <span>Моя страница</span>
+    <span class="box__header-link">NaVaibe</span>
+  </div>
+
+  <div class="box__body">
+    <div class="feed-tabs">
+      <span class="feed-tabs__tab feed-tabs__tab--active">Моя страница</span>
+      <%= link_to "Друзья", friends_path, class: "feed-tabs__tab" %>
+      <%= link_to "Музыка", music_path, class: "feed-tabs__tab" %>
+      <%= link_to "Игры", games_path, class: "feed-tabs__tab" %>
+      <%= link_to "Настройки", edit_profile_path, class: "feed-tabs__tab" %>
+    </div>
+
+    <div class="profile-header">
+      <%= avatar_tag_for(current_user, size: :xlarge) %>
+      <div class="profile-header__info">
+        <div class="profile-header__name">
+          <span><%= current_user.nickname %></span>
+          <%= role_badge(current_user) %>
+        </div>
+        <div class="profile-meta">
+          <%= current_user.email %> · на NaVaibe с <%= current_user.created_at.strftime("%d.%m.%Y") %>
+        </div>
+        <p class="profile-bio"><%= current_user.bio.presence || "Пока без статуса. Расскажите о себе в настройках." %></p>
+        <div class="profile-actions">
+          <%= link_to "Редактировать профиль", edit_profile_path, class: "btn btn--secondary btn--sm" %>
+          <%= link_to "Публичная страница", person_path(current_user.nickname), class: "btn btn--secondary btn--sm" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="box">
+  <div class="box__header">
+    <span>Моя стена (<%= @posts.size %>)</span>
+    <%= link_to "Новая запись", new_post_path, class: "box__header-link" %>
+  </div>
+
+  <div class="box__body">
+    <% if @posts.any? %>
+      <% @posts.each do |post| %>
+        <article class="post-card" data-post-id="<%= post.id %>">
+          <div class="post-card__avatar">
+            <%= avatar_tag_for(post.user, size: :medium) %>
+          </div>
+          <div class="post-card__content">
+            <div class="post-card__head">
+              <%= link_to post.user.nickname, person_path(post.user.nickname), class: "post-card__author" %>
+              <span class="post-card__date"><%= human_time(post.created_at) %></span>
+              <%= visibility_badge(post) %>
+            </div>
+            <h2 class="post-card__title"><%= link_to post.title, post_path(post) %></h2>
+            <p class="post-card__excerpt"><%= truncate(post.body, length: 260) %></p>
+            <div class="post-card__footer">
+              <%= link_to "Открыть запись", post_path(post) %>
+              <span><%= russian_plural(post.comments_count, "комментарий", "комментария", "комментариев") %></span>
+            </div>
+          </div>
+        </article>
+      <% end %>
+    <% else %>
+      <div class="empty-state">У вас пока нет записей. <%= link_to "Создайте первую", new_post_path %>.</div>
+    <% end %>
+  </div>
+</div>

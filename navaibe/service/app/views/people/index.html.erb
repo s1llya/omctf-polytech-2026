@@ -1,0 +1,46 @@
+<div class="box">
+  <div class="box__header">
+    <span>Люди</span>
+    <span class="box__header-link"><%= russian_plural(@total, "участник", "участника", "участников") %></span>
+  </div>
+
+  <div class="box__body">
+    <%= form_with url: people_path, method: :get, local: true, class: "search-form" do |f| %>
+      <%= f.text_field :q, value: @query, placeholder: "Поиск по нику или статусу", class: "search-input" %>
+      <%= f.submit "Найти", class: "btn btn--sm" %>
+    <% end %>
+
+    <% if @users.any? %>
+      <div class="people-grid">
+        <% @users.each do |user| %>
+          <article class="person-card" data-nickname="<%= user.nickname %>">
+            <%= avatar_tag_for(user, size: :medium) %>
+            <div class="person-card__info">
+              <div class="person-card__name">
+                <%= link_to user.nickname, person_path(user.nickname) %>
+              </div>
+              <div class="person-card__bio"><%= truncate(user.bio.presence || "Без статуса", length: 100) %></div>
+              <div class="person-card__meta">На NaVaibe с <%= user.created_at.strftime("%d.%m.%Y") %></div>
+            </div>
+          </article>
+        <% end %>
+      </div>
+
+      <div class="pagination">
+        <% if @has_prev %>
+          <%= link_to "← Назад", people_path(page: @page - 1, q: @query.presence) %>
+        <% else %>
+          <span>← Назад</span>
+        <% end %>
+        <span>Страница <%= @page %></span>
+        <% if @has_next %>
+          <%= link_to "Вперёд →", people_path(page: @page + 1, q: @query.presence) %>
+        <% else %>
+          <span>Вперёд →</span>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">Никого не нашлось. Попробуйте другой запрос.</div>
+    <% end %>
+  </div>
+</div>

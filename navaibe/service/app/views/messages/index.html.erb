@@ -1,0 +1,79 @@
+<div class="box">
+  <div class="box__header">
+    <span>Сообщения</span>
+    <span class="box__header-link">Диалоги</span>
+  </div>
+
+  <div class="box__body messages-layout">
+    <div class="dialog-list">
+      <% dialogs = @messages.group_by { |message| message.other_user_for(current_user) } %>
+      <% dialogs.each do |user, messages| %>
+        <%= link_to messages_path(with: user.id), class: "dialog-row #{'dialog-row--active' if @active_user&.id == user.id}" do %>
+          <%= avatar_tag_for(user, size: :small) %>
+          <div class="dialog-row__info">
+            <div class="dialog-row__name"><%= user.nickname %></div>
+            <div class="dialog-row__preview"><%= truncate(messages.first.body, length: 36) %></div>
+          </div>
+        <% end %>
+      <% end %>
+      <% if dialogs.empty? %>
+        <p class="muted">Пока нет диалогов.</p>
+      <% end %>
+
+      <% if @has_prev || @has_next %>
+        <div class="pagination">
+          <% if @has_prev %>
+            <%= link_to "← Назад", messages_path(page: @page - 1, with: @active_user&.id) %>
+          <% else %>
+            <span>← Назад</span>
+          <% end %>
+          <span><%= @page %></span>
+          <% if @has_next %>
+            <%= link_to "Вперёд →", messages_path(page: @page + 1, with: @active_user&.id) %>
+          <% else %>
+            <span>Вперёд →</span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="message-pane">
+      <div class="message-pane__header">
+        <span><%= @active_user ? @active_user.nickname : "Выберите диалог" %></span>
+        <span class="muted small">онлайн</span>
+      </div>
+
+      <div class="message-pane__body">
+        <% if @conversation.any? %>
+          <% @conversation.each do |message| %>
+            <div class="message-bubble <%= message.sender_id == current_user.id ? 'message-bubble--out' : 'message-bubble--in' %>">
+              <div class="message-body"><%= message.body %></div>
+              <div class="message-bubble__meta">
+                <%= human_time(message.created_at) %>
+                <%= link_to "ссылка", message_path(message), class: "text-link" %>
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="muted">Сообщений пока нет. Напишите первым.</p>
+        <% end %>
+      </div>
+
+      <%= form_with model: @message, url: messages_path, local: true, class: "message-pane__composer" do |f| %>
+        <%= f.text_field :recipient_nickname,
+                         list: "message-recipient-list",
+                         value: @active_user&.nickname,
+                         placeholder: "Ник получателя",
+                         class: "message-recipient",
+                         required: true %>
+        <datalist id="message-recipient-list">
+          <% @users.each do |user| %>
+            <option value="<%= user.nickname %>"></option>
+          <% end %>
+        </datalist>
+        <%= f.text_area :body, rows: 2, placeholder: "Написать сообщение...", required: true %>
+        <%= f.submit "Отправить", class: "btn btn--sm" %>
+      <% end %>
+    </div>
+  </div>
+</div>

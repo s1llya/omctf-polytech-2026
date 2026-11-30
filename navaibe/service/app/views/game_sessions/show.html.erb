@@ -1,0 +1,134 @@
+<div class="box">
+  <div class="box__header">
+    <span>Сапёр</span>
+    <span class="box__header-link">Поле <%= @session.challenge.width %>×<%= @session.challenge.height %></span>
+  </div>
+
+  <div class="box__body">
+    <div class="minesweeper-toolbar">
+      <span class="muted small">ЛКМ — открыть клетку, ПКМ — поставить флаг.</span>
+      <span class="ms-timer" id="minesweeper-timer"></span>
+    </div>
+
+    <div id="minesweeper"
+         class="minesweeper"
+         data-session-id="<%= @session.id %>"
+         data-state="<%= @session.state.to_json %>"
+         data-reveal-url="<%= reveal_game_session_path(@session) %>"
+         data-flag-url="<%= flag_game_session_path(@session) %>"
+         data-csrf="<%= form_authenticity_token %>">
+    </div>
+
+    <div class="ms-status" id="minesweeper-status"></div>
+    <div class="ms-reward" id="minesweeper-reward"></div>
+    <p><%= link_to "← К игре", game_path(@session.challenge), class: "text-link" %></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  const root = document.getElementById("minesweeper");
+  if (!root) return;
+
+  let state = JSON.parse(root.dataset.state);
+  const csrf = root.dataset.csrf;
+  const revealUrl = root.dataset.revealUrl;
+  const flagUrl = root.dataset.flagUrl;
+  const statusEl = document.getElementById("minesweeper-status");
+  const rewardEl = document.getElementById("minesweeper-reward");
+  const timerEl = document.getElementById("minesweeper-timer");
+  const grid = document.createElement("div");
+  grid.className = "ms-grid";
+  root.appendChild(grid);
+
+  const key = (r, c) => r + "," + c;
+
+  function render() {
+    grid.style.gridTemplateColumns = "repeat(" + state.width + ", 24px)";
+    grid.innerHTML = "";
+    const mineSet = new Set((state.mine_cells || []).map((cell) => key(cell[0], cell[1])));
+
+    state.cells.forEach((cell) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ms-cell ms-cell--" + cell.state;
+      button.dataset.row = cell.r;
+      button.dataset.col = cell.c;
+
+      if (cell.state === "revealed") {
+        button.textContent = cell.adjacent === 0 ? "" : cell.adjacent;
+        button.classList.add("ms-cell--n" + cell.adjacent);
+        button.disabled = true;
+      } else if (cell.state === "flagged") {
+        button.textContent = "⚑";
+      }
+
+      if (state.status === "lost" && mineSet.has(key(cell.r, cell.c))) {
+        button.textContent = "✹";
+        button.classList.add("ms-cell--mine");
+      }
+
+      button.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (state.status !== "playing" || cell.state === "revealed") return;
+        post(revealUrl, [[cell.r, cell.c]]);
+      });
+
+      button.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        if (state.status !== "playing") return;
+        post(flagUrl, [[cell.r, cell.c]]);
+      });
+
+      grid.appendChild(button);
+    });
+
+    statusEl.textContent =
+      state.status === "won" ? "Победа! Уровень пройден." :
+      state.status === "lost" ? "Вы наступили на мину. Уровень провален." :
+      "Игра идёт.";
+
+    if (state.status === "won" && state.reward) {
+      rewardEl.innerHTML =
+        '<div class="game-reward">' +
+          '<div class="game-reward__title">Приз</div>' +
+          '<code>' + state.reward + '</code>' +
+          '<p class="muted small">Сохраните этот код — это ваш приз.</p>' +
+        '</div>';
+    }
+
+    updateTimer();
+  }
+
+  function updateTimer() {
+    if (!state.started_at || state.status !== "playing") {
+      timerEl.textContent = "";
+      return;
+    }
+    const start = new Date(state.started_at).getTime();
+    const left = Math.max(0, state.time_limit - Math.floor((Date.now() - start) / 1000));
+    const minutes = String(Math.floor(left / 60)).padStart(2, "0");
+    const seconds = String(left % 60).padStart(2, "0");
+    timerEl.textContent = "⏱ " + minutes + ":" + seconds;
+    if (left === 0) timerEl.textContent = "Время вышло";
+  }
+
+  async function post(url, cells) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": csrf,
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({ cells: cells })
+    });
+    if (!response.ok) return;
+    state = await response.json();
+    render();
+  }
+
+  setInterval(updateTimer, 1000);
+  render();
+})();
+</script>

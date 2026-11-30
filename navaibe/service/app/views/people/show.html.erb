@@ -1,0 +1,52 @@
+<div class="box">
+  <div class="box__header">Страница пользователя</div>
+  <div class="box__body">
+    <div class="feed-tabs">
+      <span class="feed-tabs__tab feed-tabs__tab--active">Страница</span>
+      <%= link_to "Люди", people_path, class: "feed-tabs__tab" %>
+      <%= link_to "Моя страница", profile_path, class: "feed-tabs__tab" if user_signed_in? %>
+    </div>
+
+    <div class="profile-header">
+      <%= avatar_tag_for(@user, size: :xlarge) %>
+      <div class="profile-header__info">
+        <div class="profile-header__name">
+          <span><%= @user.nickname %></span>
+          <%= role_badge(@user) %>
+        </div>
+        <div class="profile-meta">На NaVaibe с <%= @user.created_at.strftime("%d.%m.%Y") %></div>
+        <p class="profile-bio"><%= @user.bio.presence || "Пока без статуса." %></p>
+        <% if user_signed_in? && current_user.id == @user.id %>
+          <div class="profile-actions">
+            <%= link_to "Редактировать профиль", edit_profile_path, class: "btn btn--secondary btn--sm" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="box__header" style="margin: 0 -10px 8px; border-top: 1px solid #d3d9de;">
+      Публичные записи (<%= @posts.size %>)
+    </div>
+
+    <% if @posts.any? %>
+      <% @posts.each do |post| %>
+        <article class="post-card" data-post-id="<%= post.id %>">
+          <div class="post-card__content">
+            <div class="post-card__head">
+              <span class="post-card__date"><%= human_time(post.created_at) %></span>
+            </div>
+            <h2 class="post-card__title"><%= link_to post.title, post_path(post) %></h2>
+            <p class="post-card__excerpt"><%= truncate(post.body, length: 240) %></p>
+            <div class="post-card__footer">
+              <%= link_to "Читать далее", post_path(post) %>
+            </div>
+          </div>
+        </article>
+      <% end %>
+    <% else %>
+      <div class="empty-state">Публичных записей пока нет.</div>
+    <% end %>
+
+    <p><%= link_to "← Ко всем людям", people_path %></p>
+  </div>
+</div>

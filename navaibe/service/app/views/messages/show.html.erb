@@ -1,0 +1,19 @@
+<div class="box">
+  <div class="box__header">Сообщение</div>
+
+  <div class="box__body">
+    <div class="message-card">
+      <div class="message-card__meta">
+        <%= link_to @message.sender.nickname, person_path(@message.sender.nickname), class: "post-card__author" %>
+        →
+        <%= link_to @message.recipient.nickname, person_path(@message.recipient.nickname), class: "post-card__author" %>
+        · <%= human_time(@message.created_at) %>
+      </div>
+      <div class="message-body"><%= @message.body %></div>
+    </div>
+
+    <% if user_signed_in? %>
+      <p><%= link_to "← К сообщениям", messages_path(with: @message.other_user_for(current_user).id), class: "text-link" %></p>
+    <% end %>
+  </div>
+</div>

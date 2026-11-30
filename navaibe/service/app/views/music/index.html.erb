@@ -1,0 +1,141 @@
+<div class="box">
+  <div class="box__header">
+    <span>Мои аудиозаписи</span>
+    <span class="box__header-link"><%= russian_plural(@tracks.size, "трек", "трека", "треков") %></span>
+  </div>
+
+  <div class="box__body">
+    <div class="music-toolbar">
+      <span class="music-search">Поиск по аудиозаписям...</span>
+      <button class="btn btn--secondary btn--sm" type="button" disabled>Загрузить</button>
+    </div>
+
+    <div class="music-player" data-player>
+      <button class="music-player__play" type="button" data-player-toggle aria-label="Play">▶</button>
+      <div class="music-player__info">
+        <div class="music-player__title" data-player-title>Выберите трек</div>
+        <div class="music-player__artist" data-player-artist>NaVaibe Radio</div>
+      </div>
+      <div class="music-player__timeline">
+        <span data-player-current>0:00</span>
+        <input class="music-player__seek" type="range" min="0" max="100" value="0" step="0.1" data-player-seek aria-label="Seek">
+        <span data-player-duration>0:00</span>
+      </div>
+      <button class="music-player__next" type="button" data-player-next aria-label="Next">⏭</button>
+      <audio data-audio preload="metadata"></audio>
+    </div>
+
+    <div class="track-list">
+      <% @tracks.each_with_index do |track, index| %>
+        <div class="track-row"
+             data-track-row
+             data-index="<%= index %>"
+             data-audio="<%= track[:audio] %>"
+             data-title="<%= track[:title] %>"
+             data-artist="<%= track[:artist] %>">
+          <button class="track-row__play" type="button" data-track-play aria-label="Play <%= track[:title] %>">▶</button>
+          <div class="track-row__main">
+            <div class="track-row__title"><%= track[:title] %></div>
+            <div class="track-row__artist"><%= track[:artist] %></div>
+          </div>
+          <div class="track-row__album"><%= track[:album] %></div>
+          <div class="track-row__duration"><%= track[:duration] %></div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const rows = Array.from(document.querySelectorAll("[data-track-row]"));
+  const audio = document.querySelector("[data-audio]");
+  const player = document.querySelector("[data-player]");
+  if (!rows.length || !audio || !player) return;
+
+  const toggle = player.querySelector("[data-player-toggle]");
+  const next = player.querySelector("[data-player-next]");
+  const title = player.querySelector("[data-player-title]");
+  const artist = player.querySelector("[data-player-artist]");
+  const currentEl = player.querySelector("[data-player-current]");
+  const durationEl = player.querySelector("[data-player-duration]");
+  const seek = player.querySelector("[data-player-seek]");
+  let current = -1;
+
+  const format = (value) => {
+    if (!Number.isFinite(value) || value < 0) return "0:00";
+    const minutes = Math.floor(value / 60);
+    const seconds = Math.floor(value % 60).toString().padStart(2, "0");
+    return minutes + ":" + seconds;
+  };
+
+  const updateButtons = () => {
+    rows.forEach((row, index) => {
+      const button = row.querySelector("[data-track-play]");
+      const active = index === current;
+      row.classList.toggle("track-row--active", active);
+      row.classList.toggle("track-row--playing", active && !audio.paused);
+      if (button) button.textContent = active && !audio.paused ? "❚❚" : "▶";
+    });
+    toggle.textContent = audio.paused ? "▶" : "❚❚";
+  };
+
+  const select = (index, autoplay = true) => {
+    if (!rows[index]) return;
+    current = index;
+    const row = rows[index];
+    audio.src = row.dataset.audio;
+    title.textContent = row.dataset.title;
+    artist.textContent = row.dataset.artist;
+    currentEl.textContent = "0:00";
+    durationEl.textContent = "0:00";
+    seek.value = "0";
+    if (autoplay) {
+      audio.play().catch(() => updateButtons());
+    }
+    updateButtons();
+  };
+
+  rows.forEach((row, index) => {
+    const button = row.querySelector("[data-track-play]");
+    const activate = () => {
+      if (current === index) {
+        if (audio.paused) audio.play().catch(() => updateButtons());
+        else audio.pause();
+      } else {
+        select(index, true);
+      }
+    };
+    if (button) button.addEventListener("click", activate);
+    row.addEventListener("dblclick", activate);
+  });
+
+  toggle.addEventListener("click", () => {
+    if (current < 0) select(0, true);
+    else if (audio.paused) audio.play().catch(() => updateButtons());
+    else audio.pause();
+  });
+
+  next.addEventListener("click", () => {
+    select((current + 1) % rows.length, true);
+  });
+
+  audio.addEventListener("play", updateButtons);
+  audio.addEventListener("pause", updateButtons);
+  audio.addEventListener("ended", () => select((current + 1) % rows.length, true));
+  audio.addEventListener("loadedmetadata", () => {
+    durationEl.textContent = format(audio.duration);
+  });
+  audio.addEventListener("timeupdate", () => {
+    if (!audio.duration) return;
+    currentEl.textContent = format(audio.currentTime);
+    seek.value = String((audio.currentTime / audio.duration) * 100);
+  });
+  seek.addEventListener("input", () => {
+    if (!audio.duration) return;
+    audio.currentTime = (Number(seek.value) / 100) * audio.duration;
+  });
+
+  updateButtons();
+})();
+</script>

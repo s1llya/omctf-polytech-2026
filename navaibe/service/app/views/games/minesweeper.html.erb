@@ -1,0 +1,36 @@
+<div class="box">
+  <div class="box__header">
+    <span>Сапёр</span>
+    <span class="box__header-link">Выбор уровня</span>
+  </div>
+
+  <div class="box__body">
+    <div class="games-toolbar">
+      <p class="muted small">Выберите поле. Каждый игрок проходит свою копию уровня, а приз ждёт только победителя.</p>
+      <%= link_to "Создать свой уровень", new_game_path, class: "btn btn--secondary btn--sm" %>
+    </div>
+
+    <% if @challenges.any? %>
+      <div class="game-list">
+        <% @challenges.each do |challenge| %>
+          <div class="game-row">
+            <div class="game-row__icon">✹</div>
+            <div class="game-row__info">
+              <div class="game-row__title">Сапёр · <%= challenge.width %>×<%= challenge.height %></div>
+              <div class="muted small">
+                Мин: <%= challenge.mines_count %> · уровень NaVaibe
+              </div>
+            </div>
+            <%= link_to "Играть", game_path(challenge), class: "btn btn--sm" %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">Пока нет уровней. Создайте первый.</div>
+    <% end %>
+
+    <div class="game-actions" style="margin-top: 10px;">
+      <%= link_to "← Все игры", games_path, class: "btn btn--secondary btn--sm" %>
+    </div>
+  </div>
+</div>

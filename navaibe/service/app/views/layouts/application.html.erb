@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NaVaibe</title>
+    <%= csrf_meta_tags %>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#4a76a8">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body data-user-signed-in="<%= user_signed_in? ? 'true' : 'false' %>" data-user-nickname="<%= current_user&.nickname %>">
+    <header class="topbar">
+      <div class="topbar__inner">
+        <%= link_to root_path, class: "logo" do %>
+          <span class="logo__mark">NV</span>
+          <span class="logo__text">NaVaibe</span>
+        <% end %>
+
+        <%= form_with url: people_path, method: :get, local: true, class: "topbar__search" do |f| %>
+          <%= f.text_field :q, value: params[:q], placeholder: "Поиск людей" %>
+        <% end %>
+
+        <nav class="topbar__right">
+          <% if user_signed_in? %>
+            <%= link_to current_user.nickname, profile_path, class: "topbar__user" %>
+            <%= link_to "Настройки", edit_profile_path %>
+            <%= button_to "Выход", logout_path, method: :delete, class: "topbar__logout" %>
+          <% else %>
+            <%= link_to "Вход", login_path %>
+            <%= link_to "Регистрация", signup_path, class: "topbar__register" %>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+
+    <div class="page">
+      <% if user_signed_in? %>
+        <aside class="sidebar">
+          <div class="sidebar__user">
+            <%= avatar_tag_for(current_user, size: :medium) %>
+            <div>
+              <%= link_to current_user.nickname, profile_path, class: "sidebar__user-name" %>
+              <span class="sidebar__online">онлайн</span>
+            </div>
+          </div>
+
+          <div class="sidebar__block">
+            <div class="sidebar__title">Меню</div>
+            <ul class="sidebar__menu">
+              <li><%= link_to "Моя страница", profile_path %></li>
+              <li><%= link_to "Мои друзья", friends_path %></li>
+              <li><%= link_to "Мои сообщения", messages_path %></li>
+              <li><%= link_to "Моя музыка", music_path %></li>
+              <li><%= link_to "Игры", games_path %></li>
+              <li><%= link_to "Люди", people_path %></li>
+              <li><%= link_to "Новая запись", new_post_path %></li>
+              <li><%= link_to "Настройки", edit_profile_path %></li>
+              <% if current_user.admin? %>
+                <li><%= link_to "Админ-панель", admin_path %></li>
+              <% end %>
+            </ul>
+          </div>
+
+          <div class="sidebar__block">
+            <div class="sidebar__title">О сервисе</div>
+            <p class="sidebar__text">NaVaibe — маленькая социальная сеть. Общайтесь, слушайте музыку и оставайтесь на связи.</p>
+          </div>
+        </aside>
+      <% end %>
+
+      <main class="content <%= 'content--full' unless user_signed_in? %>">
+        <%= render "shared/flash" %>
+        <%= yield %>
+      </main>
+
+      <% if user_signed_in? %>
+        <aside class="rightbar">
+          <div class="box">
+            <div class="box__header">
+              <span>Друзья онлайн</span>
+              <%= link_to "Все", friends_path, class: "box__header-link" %>
+            </div>
+            <div class="box__body rightbar__friends">
+              <% (@sidebar_users || []).each do |user| %>
+                <div class="rightbar__friend">
+                  <%= avatar_tag_for(user, size: :small) %>
+                  <div class="rightbar__friend-info">
+                    <%= link_to user.nickname, person_path(user.nickname), class: "rightbar__friend-name" %>
+                    <span class="online-dot">онлайн</span>
+                  </div>
+                </div>
+              <% end %>
+              <% if (@sidebar_users || []).empty? %>
+                <p class="muted">Пока никого нет.</p>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box__header">
+              <span>Моя музыка</span>
+              <%= link_to "Вся", music_path, class: "box__header-link" %>
+            </div>
+            <div class="box__body rightbar__music">
+              <% MusicCatalog::TRACKS.first(3).each do |track| %>
+                <div class="track-mini">
+                  <span class="track-mini__play">▶</span>
+                  <span><%= track[:artist] %> — <%= track[:title] %></span>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box__header">
+              <span>Игры</span>
+              <%= link_to "Все", games_path, class: "box__header-link" %>
+            </div>
+            <div class="box__body rightbar__games">
+              <%= link_to "Сапёр", minesweeper_games_path, class: "rightbar__link" %>
+              <span class="rightbar__link rightbar__link--muted">Морской бой · скоро</span>
+              <span class="rightbar__link rightbar__link--muted">Тетрис · скоро</span>
+              <span class="rightbar__link rightbar__link--muted">Косынка · скоро</span>
+            </div>
+          </div>
+
+          <div class="box box--ads">
+            <div class="box__header">
+              <span>Реклама</span>
+              <span class="box__header-link">старая школа</span>
+            </div>
+            <div class="box__body ad-list">
+              <a class="ad-card ad-card--nfb" href="https://ctftime.org/" target="_blank" rel="noopener noreferrer">
+                <div class="ad-card__kicker">nfbteam</div>
+                <div class="ad-card__title">Хочешь флаг? Мы тоже.</div>
+                <div class="ad-card__text">CTF-команда nfbteam: читаем исходники, ломаем миры и иногда даже спим.</div>
+                <div class="ad-card__link">ctftime.org →</div>
+              </a>
+
+              <a class="ad-card ad-card--htb" href="https://app.hackthebox.com/" target="_blank" rel="noopener noreferrer">
+                <div class="ad-card__kicker">Hack The Box</div>
+                <div class="ad-card__title">После этих боксов я проверяю sudo на вирусы</div>
+                <div class="ad-card__text">HTB научил меня доверять только man и подозревать всё, что просит root. Домашний сервер уже проходит пентест. Раз в день. Для профилактики.</div>
+                <div class="ad-card__link">app.hackthebox.com →</div>
+              </a>
+
+              <div class="ad-card ad-card--fun">
+                <div class="ad-card__kicker">Реклама</div>
+                <div class="ad-card__title">Тут могла быть ваша реклама</div>
+                <div class="ad-card__text">Но бюджет ушёл на флаги, кофе и ещё один VPS.</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      <% end %>
+    </div>
+
+    <footer class="footer">
+      <div class="footer__brand">
+        <span class="footer__mark">NV</span>
+        NaVaibe <span class="footer__year">© 2026</span>
+      </div>
+      <div class="footer__powered">Powered by <strong>s1llya</strong></div>
+    </footer>
+
+    <% if user_signed_in? %>
+      <div class="ad-popup" data-ad-popup hidden>
+        <button class="ad-popup__close" type="button" data-ad-close aria-label="Закрыть">×</button>
+        <div class="ad-popup__kicker">Реклама · ОмГТУ</div>
+        <div class="ad-popup__title">ОмГТУ — место, где начинают</div>
+        <p class="ad-popup__text">Омский государственный технический университет: образование, наука и пространство для своих проектов.</p>
+        <a class="ad-popup__link" href="https://omgtu.ru/" target="_blank" rel="noopener noreferrer">omgtu.ru →</a>
+      </div>
+      <script>
+      (function () {
+        const popup = document.querySelector("[data-ad-popup]");
+        if (!popup) return;
+        const close = popup.querySelector("[data-ad-close]");
+        setTimeout(() => {
+          popup.hidden = false;
+          popup.classList.add("ad-popup--visible");
+        }, 1800);
+        if (close) close.addEventListener("click", () => {
+          popup.classList.remove("ad-popup--visible");
+          popup.hidden = true;
+        });
+      })();
+      </script>
+    <% end %>
+  </body>
+</html>

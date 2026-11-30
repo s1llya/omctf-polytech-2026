@@ -1,0 +1,71 @@
+<div class="box">
+  <div class="box__header">Запись</div>
+
+  <div class="box__body">
+    <article class="post-detail" data-post-id="<%= @post.id %>">
+      <div class="post-detail__head">
+        <%= avatar_tag_for(@post.user, size: :large) %>
+        <div>
+          <div>
+            <%= link_to @post.user.nickname, person_path(@post.user.nickname), class: "post-card__author" %>
+            <%= visibility_badge(@post) %>
+          </div>
+          <div class="post-card__date"><%= human_time(@post.created_at) %></div>
+        </div>
+      </div>
+
+      <h1 class="post-detail__title"><%= @post.title %></h1>
+      <div class="post-body"><%= @post.body %></div>
+
+      <% if user_signed_in? && current_user.id == @post.user_id %>
+        <div class="post-detail__actions">
+          <%= link_to "Редактировать", edit_post_path(@post), class: "btn btn--secondary btn--sm" %>
+          <%= link_to "Поделиться", @post.share_path, class: "btn btn--secondary btn--sm" %>
+          <%= button_to "Удалить", @post, method: :delete, class: "btn btn--danger btn--sm" %>
+        </div>
+      <% end %>
+    </article>
+  </div>
+</div>
+
+<div class="box">
+  <div class="box__header">
+    <span>Комментарии<% if @post.visible_to_everyone? %> (<%= @post.comments_count %>)<% end %></span>
+  </div>
+
+  <div class="box__body">
+    <% if @post.private? %>
+      <p class="muted">Комментарии к приватным записям отключены.</p>
+    <% else %>
+      <% if @comments.any? %>
+        <% @comments.each do |comment| %>
+          <article class="comment">
+            <%= avatar_tag_for(comment.user, size: :small) %>
+            <div class="comment__body">
+              <div class="comment__meta">
+                <%= link_to comment.user.nickname, person_path(comment.user.nickname), class: "post-card__author" %>
+                · <%= human_time(comment.created_at) %>
+              </div>
+              <p><%= comment.body %></p>
+
+              <% if user_signed_in? && (comment.user_id == current_user.id || @post.user_id == current_user.id) %>
+                <%= button_to "Удалить", post_comment_path(@post, comment), method: :delete, class: "text-button" %>
+              <% end %>
+            </div>
+          </article>
+        <% end %>
+      <% else %>
+        <p class="muted">Комментариев пока нет. Начните разговор первым.</p>
+      <% end %>
+
+      <% if user_signed_in? %>
+        <%= form_with model: [@post, @comment], local: true, class: "comment-form" do |f| %>
+          <%= f.text_area :body, rows: 3, placeholder: "Написать комментарий...", required: true %>
+          <%= f.submit "Отправить", class: "btn btn--sm" %>
+        <% end %>
+      <% else %>
+        <p class="muted"><%= link_to "Войдите", login_path %>, чтобы оставить комментарий.</p>
+      <% end %>
+    <% end %>
+  </div>
+</div>

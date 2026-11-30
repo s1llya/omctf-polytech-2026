@@ -1,0 +1,33 @@
+<div class="box">
+  <div class="box__header">Настройки профиля</div>
+  <div class="box__body">
+    <% if current_user.errors.any? %>
+      <div class="form-errors">
+        <strong>Пожалуйста, исправьте:</strong>
+        <ul>
+          <% current_user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: current_user, url: profile_path, method: :patch, local: true, class: "form" do |f| %>
+      <div class="field">
+        <%= f.label :nickname, "Ник" %>
+        <%= f.text_field :nickname, required: true, minlength: 3, maxlength: 32, pattern: "[A-Za-z0-9_]+" %>
+        <p class="hint">Латинские буквы, цифры и подчёркивание.</p>
+      </div>
+
+      <div class="field">
+        <%= f.label :bio, "О себе" %>
+        <%= f.text_area :bio, rows: 4, maxlength: 500, placeholder: "Несколько слов о вас" %>
+      </div>
+
+      <div class="form-actions">
+        <%= f.submit "Сохранить", class: "btn" %>
+        <%= link_to "Отмена", profile_path, class: "btn btn--secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,65 @@
+<div class="box">
+  <div class="box__header">Админ-панель</div>
+  <div class="box__body">
+    <div class="stats">
+      <div class="stat-card">
+        <span class="stat-card__value"><%= @users_count %></span>
+        <span class="stat-card__label">Участники</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__value"><%= @posts_count %></span>
+        <span class="stat-card__label">Записи</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__value"><%= @private_posts_count %></span>
+        <span class="stat-card__label">Приватные</span>
+      </div>
+    </div>
+
+    <div class="box__header" style="margin: 0 -10px 8px; border-top: 1px solid #d3d9de;">
+      Все записи (последние 100)
+    </div>
+
+    <div class="admin-list">
+      <% @posts.each do |post| %>
+        <article class="admin-post" data-post-id="<%= post.id %>">
+          <div class="admin-post__header">
+            <div>
+              <strong><%= link_to post.title, post_path(post) %></strong>
+              <span class="muted">· <%= post.user.nickname %> · <%= human_time(post.created_at) %></span>
+            </div>
+            <%= visibility_badge(post) %>
+          </div>
+          <div class="admin-post__body"><%= post.body %></div>
+        </article>
+      <% end %>
+    </div>
+
+    <div class="box__header" style="margin: 12px -10px 8px; border-top: 1px solid #d3d9de;">
+      Последние пользователи
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Ник</th>
+            <th>E-mail</th>
+            <th>Роль</th>
+            <th>Регистрация</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr>
+              <td><%= link_to user.nickname, person_path(user.nickname) %></td>
+              <td><%= user.email %></td>
+              <td><%= role_badge(user) %></td>
+              <td><%= user.created_at.strftime("%d.%m.%Y") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

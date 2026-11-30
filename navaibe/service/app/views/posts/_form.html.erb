@@ -1,0 +1,33 @@
+<% if post.errors.any? %>
+  <div class="form-errors">
+    <strong>Пожалуйста, исправьте:</strong>
+    <ul>
+      <% post.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: post, local: true, class: "form" do |f| %>
+  <div class="field">
+    <%= f.label :title, "Заголовок" %>
+    <%= f.text_field :title, required: true, maxlength: 120, placeholder: "О чём эта запись?" %>
+  </div>
+
+  <div class="field">
+    <%= f.label :body, "Текст" %>
+    <%= f.text_area :body, rows: 10, required: true, maxlength: 5000, placeholder: "Поделитесь мыслями..." %>
+  </div>
+
+  <div class="field">
+    <%= f.label :visibility, "Видимость" %>
+    <%= f.select :visibility, [["Публичная — видна всем", "public"], ["Приватная — видна только мне", "private"]] %>
+    <p class="hint">Приватные записи не показываются в общей ленте и не принимают комментарии.</p>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit(post.persisted? ? "Сохранить" : "Опубликовать", class: "btn") %>
+    <%= link_to "Отмена", post.persisted? ? post_path(post) : root_path, class: "btn btn--secondary" %>
+  </div>
+<% end %>

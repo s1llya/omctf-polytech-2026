@@ -1,0 +1,22 @@
+<section class="auth-shell">
+  <div class="auth-box">
+    <div class="box__header">Вход в NaVaibe</div>
+    <div class="box__body">
+      <%= form_with url: login_path, method: :post, local: true, class: "form" do |f| %>
+        <div class="field">
+          <%= f.label :nickname, "Ник" %>
+          <%= f.text_field :nickname, required: true, autofocus: true, autocomplete: "username", placeholder: "ваш_ник" %>
+        </div>
+
+        <div class="field">
+          <%= f.label :password, "Пароль" %>
+          <%= f.password_field :password, required: true, autocomplete: "current-password" %>
+        </div>
+
+        <%= f.submit "Войти", class: "btn" %>
+      <% end %>
+
+      <p class="auth-switch">Ещё нет аккаунта? <%= link_to "Зарегистрироваться", signup_path %></p>
+    </div>
+  </div>
+</section>

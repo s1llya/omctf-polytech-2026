@@ -1,0 +1,39 @@
+<div class="box">
+  <div class="box__header">Новый уровень</div>
+  <div class="box__body">
+    <% if @challenge.errors.any? %>
+      <div class="form-errors">
+        <strong>Пожалуйста, исправьте:</strong>
+        <ul>
+          <% @challenge.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @challenge, url: games_path, local: true, class: "form" do |f| %>
+      <div class="field">
+        <%= f.label :width, "Ширина" %>
+        <%= f.number_field :width, min: 10, max: 30, value: @challenge.width || 24 %>
+      </div>
+      <div class="field">
+        <%= f.label :height, "Высота" %>
+        <%= f.number_field :height, min: 10, max: 20, value: @challenge.height || 16 %>
+      </div>
+      <div class="field">
+        <%= f.label :mines_count, "Количество мин" %>
+        <%= f.number_field :mines_count, min: 10, max: 150, value: @challenge.mines_count || 60 %>
+      </div>
+      <div class="field">
+        <%= f.label :reward, "Приз" %>
+        <%= f.text_field :reward, required: true, value: @challenge.reward, placeholder: "Секретный код" %>
+        <p class="hint">Показывается только после прохождения уровня.</p>
+      </div>
+      <div class="form-actions">
+        <%= f.submit "Создать уровень", class: "btn" %>
+        <%= link_to "Отмена", games_path, class: "btn btn--secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

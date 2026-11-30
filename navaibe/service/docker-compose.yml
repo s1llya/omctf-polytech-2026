@@ -1,0 +1,25 @@
+services:
+  navaibe:
+    container_name: navaibe
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      RAILS_ENV: production
+      RAILS_MAX_THREADS: "5"
+      SECRET_KEY_BASE: "d469d6aea976b68d3f3fe4d93da4e96b3c94c188e2310eb9ff6c00f83e4153144ce26423ff8b8b2ac47564747a6623e0a2029801f64da31e74821e20636533f2"
+      NAVAIBE_SESSION_KEY: "navaibe_session"
+    ports:
+      - "3100:3000"
+    volumes:
+      - navaibe_storage:/rails/storage
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/up"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  navaibe_storage:

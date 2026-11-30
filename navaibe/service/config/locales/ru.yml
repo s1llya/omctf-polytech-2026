@@ -1,0 +1,34 @@
+ru:
+  activerecord:
+    models:
+      user: "Пользователь"
+      post: "Запись"
+      comment: "Комментарий"
+    attributes:
+      user:
+        email: "E-mail"
+        nickname: "Ник"
+        password: "Пароль"
+        password_confirmation: "Подтверждение пароля"
+        bio: "О себе"
+        role: "Роль"
+      post:
+        title: "Заголовок"
+        body: "Текст"
+        visibility: "Видимость"
+      comment:
+        body: "Комментарий"
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "не может быть пустым"
+      too_short: "слишком короткий (минимум %{count} символов)"
+      too_long: "слишком длинный (максимум %{count} символов)"
+      taken: "уже занят"
+      invalid: "имеет неверный формат"
+      confirmation: "не совпадает с подтверждением"
+      inclusion: "имеет непредусмотренное значение"
+      required: "обязателен"
+      not_a_number: "должно быть числом"
+      greater_than_or_equal_to: "должно быть не меньше %{count}"
+      less_than_or_equal_to: "должно быть не больше %{count}"

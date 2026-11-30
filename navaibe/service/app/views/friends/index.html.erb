@@ -1,0 +1,105 @@
+<div class="box">
+  <div class="box__header">
+    <span>Мои друзья</span>
+    <span class="box__header-link"><%= @friends_total %> друзей</span>
+  </div>
+
+  <div class="box__body">
+    <div class="feed-tabs">
+      <span class="feed-tabs__tab feed-tabs__tab--active">Все друзья</span>
+      <span class="feed-tabs__tab">Заявки</span>
+      <span class="feed-tabs__tab">Поиск</span>
+    </div>
+
+    <% if @incoming.any? %>
+      <div class="box__header" style="margin: 0 -10px 8px; border-top: 1px solid #d3d9de;">Входящие заявки</div>
+      <% @incoming.each do |friendship| %>
+        <div class="friend-row">
+          <%= avatar_tag_for(friendship.requester, size: :medium) %>
+          <div class="friend-row__info">
+            <%= link_to friendship.requester.nickname, person_path(friendship.requester.nickname), class: "friend-row__name" %>
+            <div class="friend-row__bio"><%= truncate(friendship.requester.bio.presence || "Без статуса", length: 90) %></div>
+          </div>
+          <div class="friend-row__actions">
+            <%= button_to "Принять", friendship_path(friendship), method: :patch, params: { friendship: { status: "accepted" } }, class: "btn btn--sm" %>
+            <%= button_to "Отклонить", friendship_path(friendship), method: :delete, class: "btn btn--secondary btn--sm" %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if @outgoing.any? %>
+      <div class="box__header" style="margin: 12px -10px 8px; border-top: 1px solid #d3d9de;">Исходящие заявки</div>
+      <% @outgoing.each do |friendship| %>
+        <div class="friend-row">
+          <%= avatar_tag_for(friendship.addressee, size: :medium) %>
+          <div class="friend-row__info">
+            <%= link_to friendship.addressee.nickname, person_path(friendship.addressee.nickname), class: "friend-row__name" %>
+            <div class="friend-row__bio">Заявка отправлена</div>
+          </div>
+          <%= button_to "Отменить", friendship_path(friendship), method: :delete, class: "btn btn--secondary btn--sm" %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <div class="box__header" style="margin: 12px -10px 8px; border-top: 1px solid #d3d9de;">Мои друзья</div>
+    <% if @friends.any? %>
+      <% @friends.each do |friend| %>
+        <div class="friend-row">
+          <%= avatar_tag_for(friend, size: :medium) %>
+          <div class="friend-row__info">
+            <%= link_to friend.nickname, person_path(friend.nickname), class: "friend-row__name" %>
+            <div class="friend-row__bio"><%= truncate(friend.bio.presence || "Без статуса", length: 90) %></div>
+          </div>
+          <div class="friend-row__actions">
+            <%= button_to "Удалить", friendship_path(friend.friendship_with(current_user)), method: :delete, class: "btn btn--secondary btn--sm" %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="muted">У вас пока нет друзей. Отправьте заявку кому-нибудь из списка ниже.</p>
+    <% end %>
+
+    <% if @has_prev || @has_next %>
+      <div class="pagination">
+        <% if @has_prev %>
+          <%= link_to "← Назад", friends_path(page: @page - 1) %>
+        <% else %>
+          <span>← Назад</span>
+        <% end %>
+        <span>Страница <%= @page %></span>
+        <% if @has_next %>
+          <%= link_to "Вперёд →", friends_path(page: @page + 1) %>
+        <% else %>
+          <span>Вперёд →</span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="box__header" style="margin: 12px -10px 8px; border-top: 1px solid #d3d9de;">Люди</div>
+    <% @users.each do |user| %>
+      <% friendship = current_user.friendship_with(user) %>
+      <div class="friend-row">
+        <%= avatar_tag_for(user, size: :medium) %>
+        <div class="friend-row__info">
+          <%= link_to user.nickname, person_path(user.nickname), class: "friend-row__name" %>
+          <div class="friend-row__bio"><%= truncate(user.bio.presence || "Без статуса", length: 90) %></div>
+        </div>
+        <div class="friend-row__actions">
+          <% if friendship.nil? %>
+            <%= form_with url: friendships_path, scope: :friendship, local: true, class: "inline-form" do |f| %>
+              <%= f.hidden_field :addressee_nickname, value: user.nickname %>
+              <%= f.submit "Добавить в друзья", class: "btn btn--secondary btn--sm" %>
+            <% end %>
+          <% elsif friendship.status == "accepted" %>
+            <span class="muted small">В друзьях</span>
+          <% elsif friendship.requester_id == current_user.id %>
+            <span class="muted small">Заявка отправлена</span>
+          <% else %>
+            <span class="muted small">Есть входящая заявка</span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

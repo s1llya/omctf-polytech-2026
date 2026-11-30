@@ -1,0 +1,24 @@
+<div class="box">
+  <div class="box__header">
+    <span>Запись</span>
+    <%= visibility_badge(@post) %>
+  </div>
+
+  <div class="box__body">
+    <div class="profile-header">
+      <%= avatar_tag_for(@post.user, size: :large) %>
+      <div class="profile-header__info">
+        <div class="profile-header__name">
+          <span><%= @post.title %></span>
+        </div>
+        <div class="profile-meta">
+          <%= link_to @post.user.nickname, person_path(@post.user.nickname), class: "post-card__author" %>
+          · <%= human_time(@post.created_at) %>
+        </div>
+      </div>
+    </div>
+
+    <div class="post-body"><%= @post.body %></div>
+    <p class="muted small">Страница открыта по share-ссылке.</p>
+  </div>
+</div>

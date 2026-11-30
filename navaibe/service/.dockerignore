@@ -1,0 +1,7 @@
+.git
+log/*
+tmp/*
+storage/*
+!storage/.keep
+public/uploads/*
+!public/uploads/.keep
