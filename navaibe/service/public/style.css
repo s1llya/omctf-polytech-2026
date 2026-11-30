@@ -1257,7 +1257,7 @@ select:focus {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 0;
+  padding: 6px 8px;
   border-bottom: 1px solid #e5e8eb;
 }
 
@@ -1304,10 +1304,12 @@ select:focus {
 }
 
 .track-row__duration {
-  width: 36px;
+  width: 40px;
+  flex: 0 0 40px;
   color: var(--vk-muted);
   font-size: 10px;
   text-align: right;
+  white-space: nowrap;
 }
 
 .friend-list {

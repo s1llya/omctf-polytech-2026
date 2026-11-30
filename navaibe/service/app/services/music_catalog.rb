@@ -1,6 +1,6 @@
 module MusicCatalog
   TRACKS = [
-    { artist: "Rick Astley", title: "Never Gonna Give You Up", album: "Whenever You Need Somebody", duration: "3:49", audio: "/music/never-gonna-give-you-up.mp3" },
+    { artist: "Rick Astley", title: "Never Gonna Give You Up", album: "Whenever You Need Somebody", duration: "3:36", audio: "/music/never-gonna-give-you-up.mp3" },
     { artist: "a-ha", title: "Take On Me", album: "Hunting High and Low", duration: "3:50", audio: "/music/take-on-me.mp3" },
     { artist: "Toto", title: "Africa", album: "Toto IV", duration: "4:24", audio: "/music/africa.mp3" },
     { artist: "Queen", title: "Bohemian Rhapsody", album: "A Night at the Opera", duration: "5:55", audio: "/music/bohemian-rhapsody.mp3" },
