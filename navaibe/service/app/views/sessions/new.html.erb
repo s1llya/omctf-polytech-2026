@@ -1,7 +1,16 @@
 <section class="auth-shell">
-  <div class="auth-box">
-    <div class="box__header">Вход в NaVaibe</div>
+  <div class="auth-box auth-box--login">
+    <div class="auth-hero">
+      <span class="auth-hero__mark">NV</span>
+      <div class="auth-hero__text">
+        <div class="auth-hero__title">NaVaibe</div>
+        <div class="auth-hero__subtitle">Вход в аккаунт</div>
+      </div>
+    </div>
+
     <div class="box__body">
+      <p class="auth-lead">С возвращением! Войдите, чтобы слушать музыку, читать ленту и общаться с друзьями.</p>
+
       <%= form_with url: login_path, method: :post, local: true, class: "form" do |f| %>
         <div class="field">
           <%= f.label :nickname, "Ник" %>
