@@ -8,6 +8,7 @@ export class MemoryStore {
     this.messages = [];
     this.mcpServers = [];
     this.skills = [];
+    this.usageEvents = [];
   }
 
   async initSchema() {}
@@ -87,6 +88,12 @@ export class MemoryStore {
     return row;
   }
 
+  async addUsageEvent(event) {
+    const row = { created_at: new Date().toISOString(), ...event };
+    this.usageEvents.push(row);
+    return row;
+  }
+
   async listMessages(chatId) {
     return this.messages.filter((m) => m.chat_id === chatId);
   }
@@ -125,11 +132,12 @@ export class MemoryStore {
 
   async usageWindow(userId, sinceIso) {
     const since = new Date(sinceIso).getTime();
-    const inWindow = this.messages.filter(
-      (m) => m.user_id === userId && m.role === 'user' && new Date(m.created_at).getTime() >= since,
-    );
+    const inWindow = [
+      ...this.messages.filter((m) => m.user_id === userId && m.role === 'user'),
+      ...this.usageEvents.filter((e) => e.user_id === userId),
+    ].filter((row) => new Date(row.created_at).getTime() >= since);
     const oldestMs = inWindow.length
-      ? Math.min(...inWindow.map((m) => new Date(m.created_at).getTime()))
+      ? Math.min(...inWindow.map((row) => new Date(row.created_at).getTime()))
       : null;
     return { used: inWindow.length, oldestMs };
   }

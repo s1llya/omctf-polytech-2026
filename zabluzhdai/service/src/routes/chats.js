@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { requireAuth } from '../middleware/auth.js';
 import { BBM_SYSTEM_PROMPT, BBM_FALLBACK } from '../llm/client.js';
 import { isUuid } from '../lib/validate.js';
+import { usageSnapshot, usageExceeded } from './usage.js';
 
 const createChatSchema = z.object({ title: z.string().max(120).optional() });
 const renameChatSchema = z.object({ title: z.string().min(1).max(120) });
@@ -169,6 +170,15 @@ function heuristicTitle(content) {
   return title || 'Новый диалог';
 }
 
+async function usageGate(store, userId, res) {
+  const exceeded = usageExceeded(await usageSnapshot(store, userId));
+  if (!exceeded) return true;
+  const retryAfter = Math.max(1, Math.ceil((new Date(exceeded.resetAt).getTime() - Date.now()) / 1000));
+  res.set('Retry-After', String(retryAfter));
+  res.status(429).json({ error: 'usage_limit_exceeded', scope: exceeded.scope, resetAt: exceeded.resetAt });
+  return false;
+}
+
 export function createChatsRouter({ store, llm }) {
   const router = Router();
 
@@ -226,6 +236,7 @@ export function createChatsRouter({ store, llm }) {
     const chat = await store.getChat(req.params.id);
     if (!chat) return res.status(404).json({ error: 'chat_not_found' });
     if (chat.user_id !== req.user.id) return res.status(403).json({ error: 'forbidden' });
+    if (!(await usageGate(store, req.user.id, res))) return;
 
     const userMessage = {
       id: randomUUID(),
@@ -279,6 +290,7 @@ export function createChatsRouter({ store, llm }) {
   router.post('/agent/complete', requireAuth(), async (req, res) => {
     const parsed = completeSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'invalid_input' });
+    if (!(await usageGate(store, req.user.id, res))) return;
 
     const history = parsed.data.messages.map((m) => ({
       role: m.role,
@@ -289,6 +301,7 @@ export function createChatsRouter({ store, llm }) {
     let replyText = await generateReply(llm, history, latest?.content || '');
     if (!replyText) replyText = BBM_FALLBACK;
 
+    await store.addUsageEvent({ id: randomUUID(), user_id: req.user.id });
     res.json({ assistant: { role: 'assistant', content: replyText, attachments: [] } });
   });
 

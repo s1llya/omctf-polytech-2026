@@ -56,6 +56,12 @@ CREATE TABLE IF NOT EXISTS __DB__.skills (
   files       String DEFAULT '[]',
   created_at  DateTime64(3) DEFAULT now64(3)
 ) ENGINE = MergeTree ORDER BY id;
+
+CREATE TABLE IF NOT EXISTS __DB__.usage_events (
+  id         UUID,
+  user_id    UUID,
+  created_at DateTime64(3) DEFAULT now64(3)
+) ENGINE = MergeTree ORDER BY (user_id, created_at);
 `;
 
 function rowFrom(result) {
@@ -291,16 +297,40 @@ export class ClickHouseStore {
     });
   }
 
-  async usageWindow(userId, sinceIso) {
-    const res = await this.client.query({
-      query: `SELECT count() AS used, toUnixTimestamp64Milli(min(created_at)) AS oldestMs
-              FROM ${this.database}.messages
-              WHERE user_id = {id:UUID} AND role = 'user' AND created_at >= {since:DateTime64(3)}`,
-      query_params: { id: userId, since: chTimestamp(sinceIso) },
+  async addUsageEvent(event) {
+    await this.client.insert({
+      table: `${this.database}.usage_events`,
+      values: [event],
       format: 'JSONEachRow',
     });
-    const row = rowFrom(await res.json()) || { used: 0, oldestMs: 0 };
-    return { used: Number(row.used) || 0, oldestMs: Number(row.oldestMs) || null };
+    return event;
+  }
+
+  async usageWindow(userId, sinceIso) {
+    const since = chTimestamp(sinceIso);
+    const [messages, events] = await Promise.all([
+      this.client.query({
+        query: `SELECT count() AS used, toUnixTimestamp64Milli(min(created_at)) AS oldestMs
+                FROM ${this.database}.messages
+                WHERE user_id = {id:UUID} AND role = 'user' AND created_at >= {since:DateTime64(3)}`,
+        query_params: { id: userId, since },
+        format: 'JSONEachRow',
+      }),
+      this.client.query({
+        query: `SELECT count() AS used, toUnixTimestamp64Milli(min(created_at)) AS oldestMs
+                FROM ${this.database}.usage_events
+                WHERE user_id = {id:UUID} AND created_at >= {since:DateTime64(3)}`,
+        query_params: { id: userId, since },
+        format: 'JSONEachRow',
+      }),
+    ]);
+    const fromMessages = rowFrom(await messages.json()) || {};
+    const fromEvents = rowFrom(await events.json()) || {};
+    const used = (Number(fromMessages.used) || 0) + (Number(fromEvents.used) || 0);
+    const oldest = [Number(fromMessages.oldestMs) || null, Number(fromEvents.oldestMs) || null].filter(
+      (value) => value !== null,
+    );
+    return { used, oldestMs: oldest.length ? Math.min(...oldest) : null };
   }
 
   async getUsageReset(userId) {

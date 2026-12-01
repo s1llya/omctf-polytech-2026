@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
+import { randomUUID } from 'node:crypto';
 import { strToU8, zipSync } from 'fflate';
 import { buildHarness, registerAndLogin, auth } from './helpers/harness.js';
 
@@ -77,6 +78,90 @@ describe('usage', () => {
 
     const again = await request(app).post('/api/usage/reset').set(auth(token));
     expect(again.status).toBe(409);
+  });
+
+  it('blocks sending with 429 once the five-hour window is exhausted', async () => {
+    const { app, store } = buildHarness();
+    const token = await registerAndLogin(request(app), 'limitfive');
+    const me = await request(app).get('/api/me').set(auth(token));
+    const chat = await request(app).post('/api/chats').set(auth(token)).send({});
+    for (let i = 0; i < 60; i += 1) {
+      await store.addMessage({
+        id: randomUUID(),
+        chat_id: chat.body.chat.id,
+        user_id: me.body.user.id,
+        role: 'user',
+        content: `m${i}`,
+        attachments: '[]',
+      });
+    }
+
+    const res = await request(app)
+      .post(`/api/chats/${chat.body.chat.id}/messages`)
+      .set(auth(token))
+      .send({ content: 'ещё одно' });
+    expect(res.status).toBe(429);
+    expect(res.body.error).toBe('usage_limit_exceeded');
+    expect(res.body.scope).toBe('fiveHour');
+    expect(Number(res.headers['retry-after'])).toBeGreaterThan(0);
+  });
+
+  it('blocks sending when the weekly window is exhausted', async () => {
+    const { app, store } = buildHarness();
+    const token = await registerAndLogin(request(app), 'limitweek');
+    const me = await request(app).get('/api/me').set(auth(token));
+    const chat = await request(app).post('/api/chats').set(auth(token)).send({});
+    const sixHoursAgo = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
+    for (let i = 0; i < 600; i += 1) {
+      await store.addMessage({
+        id: randomUUID(),
+        chat_id: chat.body.chat.id,
+        user_id: me.body.user.id,
+        role: 'user',
+        content: `w${i}`,
+        attachments: '[]',
+        created_at: sixHoursAgo,
+      });
+    }
+
+    const res = await request(app)
+      .post(`/api/chats/${chat.body.chat.id}/messages`)
+      .set(auth(token))
+      .send({ content: 'ещё одно' });
+    expect(res.status).toBe(429);
+    expect(res.body.scope).toBe('weekly');
+  });
+
+  it('counts incognito completions and enforces the limit for them', async () => {
+    const { app, store } = buildHarness();
+    const token = await registerAndLogin(request(app), 'limitincognito');
+    const me = await request(app).get('/api/me').set(auth(token));
+
+    const first = await request(app)
+      .post('/api/agent/complete')
+      .set(auth(token))
+      .send({ messages: [{ role: 'user', content: 'привет' }] });
+    expect(first.status).toBe(200);
+
+    const usage = await request(app).get('/api/usage').set(auth(token));
+    expect(usage.body.fiveHour.used).toBe(1);
+
+    for (let i = 0; i < 59; i += 1) {
+      await store.addMessage({
+        id: randomUUID(),
+        chat_id: randomUUID(),
+        user_id: me.body.user.id,
+        role: 'user',
+        content: 'x',
+        attachments: '[]',
+      });
+    }
+
+    const blocked = await request(app)
+      .post('/api/agent/complete')
+      .set(auth(token))
+      .send({ messages: [{ role: 'user', content: 'ещё' }] });
+    expect(blocked.status).toBe(429);
   });
 });
 
