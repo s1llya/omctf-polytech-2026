@@ -24,3 +24,6 @@ checker/zabluzh/__pycache__/
 # --- Test / evidence scratch ---
 test-results/
 .coverage
+
+# --- Archives ---
+zabluzhdai*.tar.gz

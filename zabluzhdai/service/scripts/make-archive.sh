@@ -6,13 +6,15 @@ HELP=$(cat <<'TEXT'
 
   bash service/scripts/make-archive.sh [опции]
 
+Папка сервиса внутри архива называется zabluzhdai/.
+
 В архив попадают только отслеживаемые git-файлы сервиса: всё, что исключено
 через .gitignore (node_modules, dist, кеши и т.п.), в архив не попадает.
 Дополнительно исключаются docs/, test/, *.md, логи, бэкапы и временные файлы.
 Файл модели llm/models/*.gguf в архив включается всегда.
 
 Опции:
-  -o, --output FILE   имя архива (по умолчанию service-<дата>.tar.gz рядом с
+  -o, --output FILE   имя архива (по умолчанию zabluzhdai.tar.gz рядом с
                       репозиторием)
       --with-checker  добавить папку checker/
       --with-sploits  добавить папку sploits/
@@ -40,11 +42,11 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-[ -n "${OUT}" ] || OUT="${ROOT}/service-$(date +%Y%m%d-%H%M).tar.gz"
+[ -n "${OUT}" ] || OUT="${ROOT}/zabluzhdai.tar.gz"
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "${STAGE}"' EXIT
-mkdir -p "${STAGE}/service"
+mkdir -p "${STAGE}/zabluzhdai"
 
 is_excluded() {
   case "$1" in
@@ -66,16 +68,17 @@ is_excluded() {
 
 copy_tree() {
   local prefix="$1"
+  local target="${2:-$1}"
   git ls-files -z -- "${prefix}" | while IFS= read -r -d '' file; do
     local rel="${file#"${prefix}"/}"
     is_excluded "${rel}" && continue
-    mkdir -p "${STAGE}/${prefix}/$(dirname "${rel}")"
-    cp -p "${file}" "${STAGE}/${prefix}/${rel}"
+    mkdir -p "${STAGE}/${target}/$(dirname "${rel}")"
+    cp -p "${file}" "${STAGE}/${target}/${rel}"
   done
 }
 
 echo "==> собираю сервис"
-copy_tree service
+copy_tree service zabluzhdai
 if [ "${WITH_CHECKER}" = 1 ]; then
   echo "==> добавляю checker"
   copy_tree checker
@@ -93,8 +96,8 @@ if [ ${#models[@]} -eq 0 ]; then
   echo "[!] в service/llm/models/ нет ни одного *.gguf — положите модель и повторите" >&2
   exit 1
 fi
-mkdir -p "${STAGE}/service/llm/models"
-cp -p "${models[@]}" "${STAGE}/service/llm/models/"
+mkdir -p "${STAGE}/zabluzhdai/llm/models"
+cp -p "${models[@]}" "${STAGE}/zabluzhdai/llm/models/"
 echo "    ${models[0]##*/} ($(du -h "${models[0]}" | cut -f1))"
 
 tar -czf "${OUT}" -C "${STAGE}" .
