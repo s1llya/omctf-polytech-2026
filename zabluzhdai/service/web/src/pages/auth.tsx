@@ -145,7 +145,7 @@ export default function AuthPage() {
                 <p className="w-16 shrink-0 text-2xl font-semibold tracking-tight sm:w-auto sm:text-3xl">
                   <AnimatedNumber value={metric.value} suffix={metric.suffix} />
                 </p>
-                <p className="text-sm leading-snug text-muted-foreground sm:mt-1">{metric.label}</p>
+                <p className="text-[13px] leading-snug text-muted-foreground sm:mt-1">{metric.label}</p>
               </li>
             ))}
           </ul>
