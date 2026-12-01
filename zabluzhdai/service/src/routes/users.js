@@ -1,7 +1,12 @@
 import { Router } from 'express';
 import { randomUUID, randomBytes } from 'node:crypto';
+import { z } from 'zod';
 import { requireAuth } from '../middleware/auth.js';
 import { isUuid } from '../lib/validate.js';
+
+const tokenSchema = z.object({
+  name: z.string().max(64).optional(),
+});
 
 export function createUsersRouter({ store }) {
   const router = Router();
@@ -12,6 +17,8 @@ export function createUsersRouter({ store }) {
   });
 
   router.post('/users/:id/tokens', requireAuth(), async (req, res) => {
+    const parsed = tokenSchema.safeParse(req.body || {});
+    if (!parsed.success) return res.status(400).json({ error: 'invalid_input' });
     const targetId = req.params.id; 
     if (!isUuid(targetId)) return res.status(404).json({ error: 'user_not_found' });
     const target = await store.findUserById(targetId);
@@ -21,7 +28,7 @@ export function createUsersRouter({ store }) {
       id: randomUUID(),
       user_id: target.id,
       token: randomBytes(32).toString('hex'),
-      name: (req.body && req.body.name) || 'api-token',
+      name: parsed.data.name || 'api-token',
     };
     await store.createToken(token);
 

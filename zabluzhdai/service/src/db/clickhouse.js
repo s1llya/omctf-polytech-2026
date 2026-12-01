@@ -341,7 +341,7 @@ export class ClickHouseStore {
 
   async listSkills(userId) {
     const res = await this.client.query({
-      query: `SELECT id, name, description, files, created_at FROM ${this.database}.skills
+      query: `SELECT id, name, description, content, files, created_at FROM ${this.database}.skills
               WHERE user_id = {id:UUID} ORDER BY created_at`,
       query_params: { id: userId },
       format: 'JSONEachRow',

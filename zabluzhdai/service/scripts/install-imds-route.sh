@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-export PATH="/tmp/opencode:${PATH}"
 CLUSTER="${CLUSTER:-zabluzh}"
 NS=zabluzh
 

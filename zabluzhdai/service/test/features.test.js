@@ -130,6 +130,21 @@ describe('skills (Agent Skills standard)', () => {
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('skill_md_missing');
   });
+
+  it('rejects an archive with excessive unpacked size', async () => {
+    const { app } = buildHarness();
+    const token = await registerAndLogin(request(app), 'bombuser');
+    const zipped = zipSync({
+      'bomb/SKILL.md': strToU8(SKILL_MD),
+      'bomb/big.bin': new Uint8Array(32 * 1024 * 1024),
+    });
+    const res = await request(app)
+      .post('/api/skills')
+      .set(auth(token))
+      .send({ filename: 'bomb.zip', dataBase64: Buffer.from(zipped).toString('base64') });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('archive_too_large');
+  });
 });
 
 describe('profile', () => {

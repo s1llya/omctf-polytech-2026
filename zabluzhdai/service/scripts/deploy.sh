@@ -2,7 +2,6 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export PATH="/tmp/opencode:${PATH}"
 CLUSTER="${CLUSTER:-zabluzh}"
 NS=zabluzh
 

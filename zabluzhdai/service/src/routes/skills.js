@@ -6,6 +6,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { isUuid } from '../lib/validate.js';
 
 const MAX_BASE64 = 6_000_000; 
+const MAX_UNZIPPED = 16 * 1024 * 1024;
 
 const uploadSchema = z.object({
   filename: z.string().min(1).max(256).default('SKILL.md'),
@@ -35,11 +36,23 @@ function safeFiles(raw) {
 
 function fromZip(buffer) {
   let entries;
+  let total = 0;
+  let oversized = false;
   try {
-    entries = unzipSync(new Uint8Array(buffer));
+    entries = unzipSync(new Uint8Array(buffer), {
+      filter: (file) => {
+        total += file.originalSize || 0;
+        if (total > MAX_UNZIPPED) {
+          oversized = true;
+          return false;
+        }
+        return true;
+      },
+    });
   } catch {
     return { error: 'bad_zip' };
   }
+  if (oversized) return { error: 'archive_too_large' };
   const names = Object.keys(entries);
   const skillPath = names
     .filter((name) => name.split('/').pop() === 'SKILL.md')

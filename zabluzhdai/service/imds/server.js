@@ -142,8 +142,9 @@ async function handle(req, res) {
 http
   .createServer((req, res) => {
     handle(req, res).catch((err) => {
+      console.error(err);
       res.writeHead(500, { 'content-type': 'text/plain' });
-      res.end('bridge error: ' + err.message);
+      res.end('bridge error');
     });
   })
   .listen(PORT, '0.0.0.0', () => console.log(`IMDS bridge on :${PORT} -> ${FLOCI_URL}`));

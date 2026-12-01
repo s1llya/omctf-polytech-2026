@@ -24,6 +24,18 @@ describe('input hardening', () => {
     expect(res.status).toBe(404);
   });
 
+  it('rejects a non-string API token name', async () => {
+    const { app } = buildHarness();
+    const token = await registerAndLogin(request(app), 'user_four');
+    const me = await request(app).get('/api/me').set(auth(token));
+    const res = await request(app)
+      .post(`/api/users/${me.body.user.id}/tokens`)
+      .set(auth(token))
+      .send({ name: { nested: true } });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('invalid_input');
+  });
+
   it('caps the MCP probe preview even for a huge response body', async () => {
     server = http.createServer((_req, res) => {
       res.writeHead(200, { 'content-type': 'application/octet-stream' });

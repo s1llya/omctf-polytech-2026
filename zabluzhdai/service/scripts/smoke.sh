@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-export PATH="/tmp/opencode:${PATH}"
 CLUSTER="${CLUSTER:-zabluzh}"
 NODE_IP="$(docker inspect -f '{{ (index .NetworkSettings.Networks "kind").IPAddress }}' "${CLUSTER}-control-plane")"
 BASE="http://${NODE_IP}:30300"
