@@ -21,12 +21,15 @@ from __future__ import annotations
 import json
 import os
 import random
+import re
 import secrets
 import sys
 from http.client import HTTPConnection, HTTPException, RemoteDisconnected
 from ipaddress import ip_address
 
 OK, CORRUPT, MUMBLE, DOWN, CHECKER_ERROR = 101, 102, 103, 104, 110
+
+CHAT_ID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE)
 
 USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36",
@@ -266,7 +269,10 @@ def create_chat(host, port, token):
     chat = data["chat"]
     if not isinstance(chat, dict) or not isinstance(chat.get("id"), str):
         raise Verdict(MUMBLE, "Некорректный диалог")
-    return chat["id"]
+    chat_id = chat["id"]
+    if not CHAT_ID_RE.match(chat_id):
+        raise Verdict(MUMBLE, "Некорректный идентификатор диалога")
+    return chat_id
 
 
 def post_message(host, port, token, chat_id, content):
@@ -290,6 +296,9 @@ def read_messages(host, port, token, chat_id):
     messages = data.get("messages")
     if not isinstance(messages, list):
         raise Verdict(MUMBLE, "Некорректная история диалога")
+    for message in messages:
+        if not isinstance(message, dict) or not isinstance(message.get("content"), str):
+            raise Verdict(MUMBLE, "Некорректные сообщения в диалоге")
     return messages
 
 
@@ -313,13 +322,17 @@ def check(host, port):
     messages = read_messages(host, port, token, chat_id)
     if messages is None:
         raise Verdict(MUMBLE, "Диалог исчез после создания")
-    if not any(m.get("role") == "assistant" and m.get("content", "").strip() for m in messages):
+    stored = [m["content"].strip() for m in messages if m.get("role") == "assistant"]
+    if not any(text and text != BBM_FALLBACK for text in stored):
         raise Verdict(MUMBLE, "Ответ ББМ не сохранился в истории")
 
     status, data = request(host, port, "GET", "/api/chats", token)
     if status != 200 or not isinstance(data, dict):
         raise Verdict(MUMBLE, "Список диалогов недоступен", f"HTTP {status}")
-    if not any(c.get("id") == chat_id for c in data.get("chats", [])):
+    chats = data.get("chats")
+    if not isinstance(chats, list):
+        raise Verdict(MUMBLE, "Список диалогов недоступен", f"HTTP {status}")
+    if not any(isinstance(c, dict) and c.get("id") == chat_id for c in chats):
         raise Verdict(MUMBLE, "Диалог отсутствует в списке")
     return "OK"
 
@@ -350,12 +363,16 @@ def get(host, port, handle, flag, place):
     username, chat_id, password = parts
     if not username or not chat_id or not password:
         raise Verdict(CHECKER_ERROR, "Некорректный флаг-хэндл из раунда PUT")
+    if not CHAT_ID_RE.match(chat_id):
+        raise Verdict(CHECKER_ERROR, "Некорректный флаг-хэндл из раунда PUT")
 
     status, data = request(host, port, "POST", "/api/auth/login",
                            body={"username": username, "password": password})
-    if status in (401, 404):
+    if status == 401:
         # Учётная запись флага исчезла или изменена — данные раунда испорчены.
-        raise Verdict(CORRUPT, "Флаг-аккаунт недоступен", f"HTTP {status}")
+        raise Verdict(CORRUPT, "Флаг-аккаунт недоступен", "HTTP 401")
+    if status == 404:
+        raise Verdict(MUMBLE, "API входа недоступно", "HTTP 404")
     if status != 200 or not isinstance(data, dict) or not data.get("token"):
         raise Verdict(MUMBLE, "Не удалось войти под флаг-пользователем", f"HTTP {status}")
     token = data["token"]
