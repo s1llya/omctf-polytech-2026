@@ -21,8 +21,9 @@ import secrets
 import sys
 
 FLAG_PATTERNS = [
-    re.compile(r"[A-Za-z0-9_]*\{[^}\r\n]{3,}\}"),
-    re.compile(r"[A-Z0-9]{31}="),
+    re.compile(r"\bZ[A-Z0-9]{28,30}="),
+    re.compile(r"\b[A-Z0-9]{31}="),
+    re.compile(r"\b[A-Za-z0-9_]{2,10}\{[A-Za-z0-9_+\-]{6,}\}"),
 ]
 
 
