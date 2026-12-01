@@ -65,5 +65,5 @@ kubectl -n "${NS}" wait --for=condition=complete job/bootstrap --timeout=240s ||
 NODE_IP="$(docker inspect -f '{{ (index .NetworkSettings.Networks "kind").IPAddress }}' "${CLUSTER}-control-plane" 2>/dev/null || true)"
 echo
 echo "==> done"
-echo "    Web (from host):        http://${NODE_IP:-<node-ip>}:30300"
-echo "    ClickHouse (external):  http://${NODE_IP:-<node-ip>}:30900"
+echo "    Web (from host):        http://${NODE_IP:-<node-ip>}:7777"
+echo "    ClickHouse (external):  http://${NODE_IP:-<node-ip>}:8123"

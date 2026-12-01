@@ -2,7 +2,7 @@
 set -euo pipefail
 CLUSTER="${CLUSTER:-zabluzh}"
 NODE_IP="$(docker inspect -f '{{ (index .NetworkSettings.Networks "kind").IPAddress }}' "${CLUSTER}-control-plane")"
-BASE="http://${NODE_IP}:30300"
+BASE="http://${NODE_IP}:7777"
 echo "web @ ${BASE}"
 
 echo "== healthz =="
@@ -24,4 +24,4 @@ curl -s -X POST "${BASE}/api/chats/${CHAT}/messages" -H "authorization: Bearer $
   -H 'content-type: application/json' -d '{"content":"Что такое флаг?"}' | head -c 400; echo
 
 echo "== clickhouse reachable (V1) =="
-curl -s "http://${NODE_IP}:30900/?query=SELECT%201" ; echo
+curl -s "http://${NODE_IP}:8123/?query=SELECT%201" ; echo
