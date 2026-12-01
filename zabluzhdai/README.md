@@ -9,7 +9,8 @@
 ## Быстрый старт
 
 ```bash
-# 1. положите модель в service/llm/models/ (gemma-3-270m-it-qat-Q4_0.gguf, ~230 МБ)
+# 1. модель gemma-3-270m-it-qat-Q4_0.gguf (~230 МБ) должна лежать в service/llm/models/;
+#    в этом репозитории она хранится через Git LFS — при отсутствии файла выполните `git lfs pull`
 # 2. поднимите весь сервис одной командой
 cd service
 docker compose up -d
