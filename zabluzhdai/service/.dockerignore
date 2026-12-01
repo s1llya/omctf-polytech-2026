@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+web/dist
+.git
+test
+coverage
+llm
+imds
+compose
+k8s
+kind
+scripts
+docs
+*.md

@@ -1,0 +1,54 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bootstrap
+  namespace: zabluzh
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels: { app: bootstrap }
+    spec:
+      enableServiceLinks: false
+      restartPolicy: OnFailure
+      containers:
+        - name: bootstrap
+          image: amazon/aws-cli:latest@sha256:ada60c30ec4b9883051944b5bdc75a4cf3f7efd848b5e106a70bb4bdef373aa0
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: AWS_ACCESS_KEY_ID, value: test }
+            - { name: AWS_SECRET_ACCESS_KEY, value: test }
+            - { name: AWS_DEFAULT_REGION, value: us-east-1 }
+            - { name: AWS_ENDPOINT_URL, value: "http://floci:4566" }
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: { name: zabluzh-jwt, key: jwt-secret }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              echo "waiting for floci..."
+              for i in $(seq 1 60); do
+                if aws ec2 describe-regions >/dev/null 2>&1; then break; fi
+                sleep 2
+              done
+
+              cat > /tmp/user-data.sh <<EOF
+              #!/bin/bash
+              export JWT_SECRET='${JWT_SECRET}'
+              export ZABLUZH_INSTANCE_ROLE='app'
+              echo "bootstrap complete" >> /var/log/zabluzh-bootstrap.log
+              EOF
+
+              echo "launching instance..."
+              aws ec2 run-instances \
+                --image-id ami-amazonlinux2 \
+                --instance-type t3.nano \
+                --user-data file:///tmp/user-data.sh \
+                --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=zabluzh-app}]' \
+                --output json >/dev/null
+
+              echo "bootstrap done"
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 128Mi }

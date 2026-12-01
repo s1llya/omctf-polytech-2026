@@ -1,0 +1,27 @@
+# Заблужд.AI — ForcAD compose override.
+#
+# Differences from the stock stack:
+#   * celery (which runs the checker) joins the KIND docker network so it can
+#     reach the team at the kind node IP, and receives the checker port env.
+#   * the scoreboard is published on 127.0.0.1:18080.
+services:
+  celery:
+    env_file:
+      - ./docker_config/postgres_environment.env
+      - ./docker_config/redis_environment.env
+      - ./docker_config/rabbitmq_environment.env
+      - ./zabluzh-checker.env
+    networks: [default, zabluzh-kind]
+  nginx:
+    ports: !override
+      - '127.0.0.1:18080:80'
+  redis:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  postgres:
+    ports: !reset []
+networks:
+  zabluzh-kind:
+    name: kind
+    external: true

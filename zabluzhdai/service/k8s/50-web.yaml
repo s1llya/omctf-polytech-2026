@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: zabluzh
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      enableServiceLinks: false
+      initContainers:
+        - name: wait-clickhouse
+          image: alpine:latest@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "until nc -z clickhouse 8123; do sleep 2; done"]
+      containers:
+        - name: web
+          image: zabluzh-web:local
+          imagePullPolicy: Never
+          ports:
+            - { containerPort: 3000, name: http }
+          env:
+            - { name: PORT, value: "3000" }
+            - { name: CLICKHOUSE_URL, value: "http://clickhouse:8123" }
+            - { name: CLICKHOUSE_DB, value: zabluzh }
+            - { name: LLM_URL, value: "http://llm:8080" }
+            - { name: LLM_MODEL, value: gemma-3-270m }
+            - { name: IMDS_BASE_URL, value: "http://169.254.169.254" }
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: { name: zabluzh-jwt, key: jwt-secret }
+          readinessProbe:
+            httpGet: { path: /api/healthz, port: 3000 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: "2", memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: zabluzh
+spec:
+  type: NodePort
+  selector: { app: web }
+  ports:
+    - { name: http, port: 3000, targetPort: 3000, nodePort: 30300 }

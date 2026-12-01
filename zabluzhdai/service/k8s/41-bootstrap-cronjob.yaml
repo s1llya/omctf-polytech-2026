@@ -1,0 +1,57 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bootstrap-reconcile
+  namespace: zabluzh
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        metadata:
+          labels: { app: bootstrap }
+        spec:
+          enableServiceLinks: false
+          restartPolicy: OnFailure
+          containers:
+            - name: bootstrap
+              image: amazon/aws-cli:latest@sha256:ada60c30ec4b9883051944b5bdc75a4cf3f7efd848b5e106a70bb4bdef373aa0
+              imagePullPolicy: IfNotPresent
+              env:
+                - { name: AWS_ACCESS_KEY_ID, value: test }
+                - { name: AWS_SECRET_ACCESS_KEY, value: test }
+                - { name: AWS_DEFAULT_REGION, value: us-east-1 }
+                - { name: AWS_ENDPOINT_URL, value: "http://floci:4566" }
+                - name: JWT_SECRET
+                  valueFrom:
+                    secretKeyRef: { name: zabluzh-jwt, key: jwt-secret }
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+                  for i in $(seq 1 30); do
+                    if aws ec2 describe-regions >/dev/null 2>&1; then break; fi
+                    sleep 2
+                  done
+                  EXISTING="$(aws ec2 describe-instances --filters 'Name=tag:Name,Values=zabluzh-app' --query 'Reservations[].Instances[].InstanceId' --output text 2>/dev/null || true)"
+                  if [ -n "${EXISTING}" ]; then
+                    echo "instance already exists: ${EXISTING}"
+                    exit 0
+                  fi
+                  cat > /tmp/user-data.sh <<EOF
+                  #!/bin/bash
+                  export JWT_SECRET='${JWT_SECRET}'
+                  export ZABLUZH_INSTANCE_ROLE='app'
+                  echo "bootstrap complete" >> /var/log/zabluzh-bootstrap.log
+                  EOF
+                  aws ec2 run-instances \
+                    --image-id ami-amazonlinux2 \
+                    --instance-type t3.nano \
+                    --user-data file:///tmp/user-data.sh \
+                    --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=zabluzh-app}]' \
+                    --output json >/dev/null
+                  echo "reconcile done"

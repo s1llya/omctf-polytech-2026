@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: imds-bridge
+  namespace: zabluzh
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: imds-bridge }
+  template:
+    metadata:
+      labels: { app: imds-bridge }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: imds-bridge
+          image: zabluzh-imds:local
+          imagePullPolicy: Never
+          ports:
+            - { containerPort: 8080, name: http }
+          env:
+            - { name: FLOCI_URL, value: "http://floci:4566" }
+            - { name: AWS_REGION, value: us-east-1 }
+            - { name: PORT, value: "8080" }
+          readinessProbe:
+            httpGet: { path: /latest/meta-data/instance-id, port: 8080 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: imds
+  namespace: zabluzh
+spec:
+  selector: { app: imds-bridge }
+  ports:
+    - { name: http, port: 80, targetPort: 8080 }

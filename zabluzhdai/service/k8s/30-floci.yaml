@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: floci
+  namespace: zabluzh
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: floci }
+  template:
+    metadata:
+      labels: { app: floci }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: floci
+          image: floci/floci:latest@sha256:8e4febf54c41f18b68d7970e81143fea68ed5f50c54688fae0f23a122587a7b5
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { containerPort: 4566, name: aws }
+            - { containerPort: 9169, name: imds }
+          env:
+            - { name: FLOCI_STORAGE_MODE, value: persistent }
+            - { name: FLOCI_SERVICES_UI_ENABLED, value: "false" }
+            - { name: FLOCI_SERVICES_EC2_IMDS_PORT, value: "9169" }
+            - { name: FLOCI_DEFAULT_REGION, value: us-east-1 }
+          volumeMounts:
+            - { name: floci-data, mountPath: /app/data }
+          readinessProbe:
+            httpGet: { path: /_localstack/health, port: 4566 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 30
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "2", memory: 1Gi }
+      volumes:
+        - name: floci-data
+          persistentVolumeClaim: { claimName: floci-data }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: floci-data
+  namespace: zabluzh
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: floci
+  namespace: zabluzh
+spec:
+  selector: { app: floci }
+  ports:
+    - { name: aws, port: 4566, targetPort: 4566 }

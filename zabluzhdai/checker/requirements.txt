@@ -1,0 +1,1 @@
+# Заблужд.AI checkers use the Python standard library only.

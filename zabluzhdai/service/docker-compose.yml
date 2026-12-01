@@ -1,0 +1,153 @@
+name: zabluzh
+
+services:
+  secret-init:
+    image: alpine:latest@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /secrets
+        if [ ! -s /secrets/jwt_secret ]; then
+          head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /secrets/jwt_secret
+        fi
+        chmod 644 /secrets/jwt_secret
+        echo "JWT secret ready"
+    volumes:
+      - secrets:/secrets
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3-alpine@sha256:c3f166f4a80098480463d897a63f6867d24e3a7661fc1fe72e889788115a25f1
+    restart: unless-stopped
+    volumes:
+      - ./compose/clickhouse/listen.xml:/etc/clickhouse-server/config.d/listen.xml:ro
+      - ./compose/clickhouse/users.xml:/etc/clickhouse-server/users.d/users.xml:ro
+      - clickhouse-data:/var/lib/clickhouse
+    ports:
+      - "30900:8123"
+      - "30901:9000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:8123/ping >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  llm:
+    image: zabluzh-llm:local
+    build:
+      context: ./llm
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
+
+  floci:
+    image: floci/floci:latest@sha256:8e4febf54c41f18b68d7970e81143fea68ed5f50c54688fae0f23a122587a7b5
+    restart: unless-stopped
+    environment:
+      FLOCI_STORAGE_MODE: persistent
+      FLOCI_SERVICES_UI_ENABLED: "false"
+      FLOCI_SERVICES_EC2_IMDS_PORT: "9169"
+      FLOCI_DEFAULT_REGION: us-east-1
+    volumes:
+      - floci-data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/4566' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  imds:
+    image: zabluzh-imds:local
+    build:
+      context: ./imds
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      FLOCI_URL: http://floci:4566
+      AWS_REGION: us-east-1
+      PORT: "80"
+    networks:
+      default: {}
+      imds-link:
+        ipv4_address: 169.254.169.254
+    depends_on:
+      floci:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:80/latest/meta-data/instance-id').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  bootstrap:
+    image: amazon/aws-cli:latest@sha256:ada60c30ec4b9883051944b5bdc75a4cf3f7efd848b5e106a70bb4bdef373aa0
+    restart: "no"
+    environment:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://floci:4566
+    volumes:
+      - secrets:/secrets:ro
+      - ./compose/bootstrap.sh:/bootstrap.sh:ro
+    entrypoint: ["/bin/sh", "/bootstrap.sh"]
+    depends_on:
+      floci:
+        condition: service_healthy
+      secret-init:
+        condition: service_completed_successfully
+
+  web:
+    image: zabluzh-web:local
+    build:
+      context: .
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_DB: zabluzh
+      LLM_URL: http://llm:8080
+      LLM_MODEL: gemma-3-270m
+      IMDS_BASE_URL: http://169.254.169.254
+      JWT_SECRET_FILE: /run/secrets/jwt_secret
+    ports:
+      - "30300:3000"
+    volumes:
+      - secrets:/run/secrets:ro
+    networks:
+      default: {}
+      imds-link: {}
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      llm:
+        condition: service_healthy
+      secret-init:
+        condition: service_completed_successfully
+      imds:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  secrets:
+  clickhouse-data:
+  floci-data:
+
+networks:
+  default:
+    driver: bridge
+  imds-link:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 169.254.0.0/16

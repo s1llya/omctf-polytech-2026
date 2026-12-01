@@ -1,0 +1,50 @@
+# Заблужд.AI — ForcAD jury configuration for local playtesting.
+admin:
+  username: forcad
+  password: f6909b773ce9ea72
+
+storages:
+  db:
+    dbname: forcad
+    host: postgres
+    password: f6909b773ce9ea72
+    port: 5432
+    user: forcad
+  rabbitmq:
+    host: rabbitmq
+    password: f6909b773ce9ea72
+    port: 5672
+    user: forcad
+    vhost: forcad
+  redis:
+    db: 0
+    host: redis
+    password: f6909b773ce9ea72
+    port: 6379
+
+game:
+  checkers_path: /checkers/
+  default_score: 2500
+  env_path: ''
+  flag_lifetime: 5
+  game_hardness: 10
+  inflation: true
+  mode: classic
+  round_time: 90
+  start_time: 2026-11-30 22:30:00
+  timezone: UTC
+  volga_attacks_mode: false
+
+tasks:
+  - checker: zabluzh/checker.py
+    checker_timeout: 40
+    checker_type: hackerdom
+    gets: 1
+    name: zabluzh
+    places: 1
+    puts: 1
+
+teams:
+  - highlighted: false
+    ip: 172.24.0.2
+    name: Zabluzh playtest

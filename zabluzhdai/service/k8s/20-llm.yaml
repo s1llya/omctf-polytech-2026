@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm
+  namespace: zabluzh
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: llm }
+  template:
+    metadata:
+      labels: { app: llm }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: llm
+          image: zabluzh-llm:local
+          imagePullPolicy: Never
+          ports:
+            - { containerPort: 8080, name: http }
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 60
+          resources:
+            requests: { cpu: 500m, memory: 512Mi }
+            limits: { cpu: "6", memory: 2Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm
+  namespace: zabluzh
+spec:
+  selector: { app: llm }
+  ports:
+    - { name: http, port: 8080, targetPort: 8080 }

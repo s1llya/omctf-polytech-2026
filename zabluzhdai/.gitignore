@@ -1,0 +1,27 @@
+# --- Node ---
+node_modules/
+dist/
+build/
+*.log
+npm-debug.log*
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- Models / large artifacts ---
+*.gguf
+*.bin
+
+# --- Generated secrets / runtime config ---
+deploy/k8s/99-secrets.generated.yaml
+*.generated.yaml
+.env
+.env.*
+checker/zabluzh/__pycache__/
+
+# --- Test / evidence scratch ---
+test-results/
+.coverage

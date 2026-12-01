@@ -1,0 +1,104 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: clickhouse-config
+  namespace: zabluzh
+data:
+  listen.xml: |
+    <clickhouse>
+      <listen_host>0.0.0.0</listen_host>
+      <http_port>8123</http_port>
+      <tcp_port>9000</tcp_port>
+      <max_connections>1024</max_connections>
+      <keep_alive_timeout>10</keep_alive_timeout>
+    </clickhouse>
+  users.xml: |
+    <clickhouse>
+      <profiles>
+        <default><max_memory_usage>8000000000</max_memory_usage></default>
+      </profiles>
+      <users>
+        <default>
+          <password></password>
+          <networks><ip>::/0</ip></networks>
+          <profile>default</profile>
+          <quota>default</quota>
+          <access_management>1</access_management>
+        </default>
+      </users>
+      <quotas>
+        <default><interval><duration>3600</duration><queries>0</queries></interval></default>
+      </quotas>
+    </clickhouse>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clickhouse
+  namespace: zabluzh
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: clickhouse }
+  template:
+    metadata:
+      labels: { app: clickhouse }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: clickhouse
+          image: clickhouse/clickhouse-server:24.3-alpine@sha256:c3f166f4a80098480463d897a63f6867d24e3a7661fc1fe72e889788115a25f1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { containerPort: 8123, name: http }
+            - { containerPort: 9000, name: native }
+          volumeMounts:
+            - { name: config, mountPath: /etc/clickhouse-server/config.d/listen.xml, subPath: listen.xml }
+            - { name: config, mountPath: /etc/clickhouse-server/users.d/users.xml, subPath: users.xml }
+            - { name: data, mountPath: /var/lib/clickhouse }
+          readinessProbe:
+            httpGet: { path: /ping, port: 8123 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "2", memory: 2Gi }
+      volumes:
+        - name: config
+          configMap: { name: clickhouse-config }
+        - name: data
+          persistentVolumeClaim: { claimName: clickhouse-data }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: clickhouse-data
+  namespace: zabluzh
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clickhouse
+  namespace: zabluzh
+spec:
+  selector: { app: clickhouse }
+  ports:
+    - { name: http, port: 8123, targetPort: 8123 }
+    - { name: native, port: 9000, targetPort: 9000 }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clickhouse-external
+  namespace: zabluzh
+spec:
+  type: NodePort
+  selector: { app: clickhouse }
+  ports:
+    - { name: http, port: 8123, targetPort: 8123, nodePort: 30900 }
+    - { name: native, port: 9000, targetPort: 9000, nodePort: 30901 }
