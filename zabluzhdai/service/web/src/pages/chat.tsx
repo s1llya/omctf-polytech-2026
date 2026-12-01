@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { EyeOff, VenetianMask } from 'lucide-react';
-import { api, messageForError } from '@/lib/api';
+import { api, ApiError, messageForError } from '@/lib/api';
 import { MAX_IMAGES, messageAttachments, readImageFiles } from '@/lib/images';
 import { pickSuggestions } from '@/lib/suggestions';
 import type { Attachment, Chat, Message } from '@/lib/types';
@@ -21,6 +21,15 @@ const TITLE_POLL_TIMEOUT_MS = 10_000;
 
 function isDefaultTitle(title: string | null | undefined): boolean {
   return !title || DEFAULT_CHAT_TITLES.has(title);
+}
+
+function limitLockedText(resetAt: string): string {
+  const until = Date.parse(resetAt);
+  if (Number.isNaN(until)) {
+    return 'Лимит сообщений исчерпан — отправка временно недоступна. Сбросить лимиты можно в настройках.';
+  }
+  const time = new Date(until).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  return `Лимит сообщений исчерпан — отправка возобновится около ${time}. Сбросить лимиты можно в настройках.`;
 }
 
 async function waitForGeneratedTitle(id: string, signal: AbortSignal): Promise<string | null> {
@@ -55,6 +64,15 @@ export default function ChatPage() {
   const [suggestions, setSuggestions] = useState<string[]>(() => pickSuggestions(3));
   const [error, setError] = useState<string | null>(null);
   const [incognito, setIncognito] = useState(false);
+  const [limitLocked, setLimitLocked] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!limitLocked) return;
+    const until = Date.parse(limitLocked);
+    if (Number.isNaN(until)) return;
+    const timer = setTimeout(() => setLimitLocked(null), Math.max(1000, until - Date.now() + 1000));
+    return () => clearTimeout(timer);
+  }, [limitLocked]);
   const abortRef = useRef<AbortController | null>(null);
   const sendEpochRef = useRef(0);
   const locallyCreatedRef = useRef<Set<string>>(new Set());
@@ -168,10 +186,28 @@ export default function ChatPage() {
     [applyChatTitle],
   );
 
+  const applySendError = useCallback(
+    (err: unknown) => {
+      const message = messageForError(err);
+      setError(message);
+      toast.push(message, 'error');
+      if (err instanceof ApiError && err.status === 429) {
+        const payload = err.data as { resetAt?: unknown } | null;
+        const resetAt = payload && typeof payload.resetAt === 'string' ? payload.resetAt : '';
+        setLimitLocked(resetAt || 'limited');
+      }
+    },
+    [toast],
+  );
+
   const submit = useCallback(
     async (override?: string) => {
       const content = (override ?? input).trim();
       if ((!content && attachments.length === 0) || sending) return;
+      if (limitLocked) {
+        toast.push(limitLockedText(limitLocked), 'error');
+        return;
+      }
 
       const files = attachments;
       const tempId = `local-${Date.now()}`;
@@ -201,8 +237,7 @@ export default function ChatPage() {
           setMessages((prev) => prev.filter((m) => m.id !== tempId));
           setInput(content);
           setAttachments(files);
-          setError(messageForError(err));
-          toast.push(messageForError(err), 'error');
+          applySendError(err);
         } finally {
           setSending(false);
         }
@@ -230,14 +265,13 @@ export default function ChatPage() {
         setMessages((prev) => prev.filter((m) => m.id !== tempId));
         setInput(content);
         setAttachments(files);
-        setError(messageForError(err));
-        toast.push(messageForError(err), 'error');
+        applySendError(err);
       } finally {
         if (createdId) locallyCreatedRef.current.delete(createdId);
         setSending(false);
       }
     },
-    [input, attachments, sending, chatId, navigate, toast, incognito, messages, chat, watchTitle],
+    [input, attachments, sending, chatId, navigate, toast, incognito, messages, chat, watchTitle, limitLocked, applySendError],
   );
 
   const addFiles = useCallback(
@@ -387,15 +421,22 @@ export default function ChatPage() {
             onChange={setInput}
             onSubmit={() => submit()}
             busy={sending}
+            disabled={Boolean(limitLocked)}
             attachments={attachments}
             onAttachFiles={addFiles}
             onRemoveAttachment={(i) =>
               setAttachments((prev) => prev.filter((_, idx) => idx !== i))
             }
           />
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            ББМ может ошибаться. Проверяйте важные факты.
-          </p>
+          {limitLocked ? (
+            <p className="mt-2 text-center text-xs text-accent" role="status">
+              {limitLockedText(limitLocked)}
+            </p>
+          ) : (
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              ББМ может ошибаться. Проверяйте важные факты.
+            </p>
+          )}
         </div>
       </div>
     </div>

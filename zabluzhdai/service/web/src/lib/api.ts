@@ -33,11 +33,13 @@ export function setStoredToken(token: string | null) {
 export class ApiError extends Error {
   status: number;
   code: string;
-  constructor(status: number, code: string) {
+  data: unknown;
+  constructor(status: number, code: string, data: unknown = null) {
     super(code);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.data = data;
   }
 }
 
@@ -85,7 +87,7 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
       data && typeof data === 'object' && 'error' in data
         ? String((data as { error: unknown }).error)
         : `http_${res.status}`;
-    throw new ApiError(res.status, code);
+    throw new ApiError(res.status, code, data);
   }
 
   return data as T;
@@ -105,6 +107,7 @@ export const errorMessages: Record<string, string> = {
   unauthorized: 'Нужно войти в систему.',
   token_expired: 'Сессия истекла, войдите заново.',
   reset_unavailable: 'Сброс лимитов недоступен — он уже использован или срок его действия истёк.',
+  usage_limit_exceeded: 'Лимит сообщений исчерпан. Сбросьте лимиты в настройках или дождитесь снятия ограничения.',
   not_found: 'Запрошенный ресурс не найден.',
   internal_error: 'Внутренняя ошибка сервиса.',
 };
