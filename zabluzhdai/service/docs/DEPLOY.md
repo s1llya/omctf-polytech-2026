@@ -30,15 +30,15 @@ EC2/IMDS), `imds`-мост, доступный по `169.254.169.254`, и `boots
 
 | Что | Адрес |
 |---|---|
-| web | `http://localhost:30300` |
-| ClickHouse | `http://localhost:30900` (HTTP), `30901` (native) |
+| web | `http://localhost:7777` |
+| ClickHouse | `http://localhost:8123` (HTTP) |
 | IMDS изнутри сети | `http://169.254.169.254/latest/user-data` |
 
 Проверка:
 
 ```bash
-curl -s http://localhost:30300/api/healthz        # {"status":"ok",...}
-curl -s http://localhost:30900/?query=SELECT%201  # 1
+curl -s http://localhost:7777/api/healthz        # {"status":"ok",...}
+curl -s http://localhost:8123/?query=SELECT%201  # 1
 docker compose ps                                  # все healthy
 ```
 
@@ -81,7 +81,7 @@ FORCAD_DIR=/path/to/ForcAD bash service/docs/forcad/run-game.sh
 `http://127.0.0.1:18080/`, учётка — в `config.yml`.
 
 Для Compose-развёртывания адрес команды — IP контейнера `web` (или хост с
-опубликованным `30300`); для KIND — IP узла кластера и NodePort `30300`.
+опубликованным `7777`); для KIND — IP узла кластера и NodePort `7777`.
 
 Конфиг задачи: `checker_type: hackerdom`, `puts/gets: 1`, `places: 1`,
 `checker_timeout: 40`, `round_time: 90`.

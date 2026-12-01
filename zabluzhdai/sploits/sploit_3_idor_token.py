@@ -9,7 +9,7 @@
 Эксплуатация: регистрируемся, забираем список id, выпускаем токен за жертву
 (в том числе за admin), читаем чужие диалоги и вытаскиваем флаги.
 
-Использование: ./sploit_3_idor_token.py <host> [--port 30300]
+Использование: ./sploit_3_idor_token.py <host> [--port 7777]
 """
 from __future__ import annotations
 
@@ -112,7 +112,7 @@ def dump_chats(host, port, token):
 def main() -> int:
     parser = argparse.ArgumentParser(description="IDOR: выпуск API-токена за любого пользователя")
     parser.add_argument("host", help="IP или домен атакуемой команды")
-    parser.add_argument("--port", type=int, default=30300)
+    parser.add_argument("--port", type=int, default=7777)
     args = parser.parse_args()
     host, port = args.host, args.port
 

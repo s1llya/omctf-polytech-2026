@@ -391,7 +391,7 @@ def run(args):
     action = args[0]
     try:
         host = str(ip_address(args[1]))
-        port = int(os.environ.get("ZABLUZH_CHECKER_PORT", "30300"))
+        port = int(os.environ.get("ZABLUZH_CHECKER_PORT", "7777"))
         if not 1 <= port <= 65535:
             raise ValueError()
     except (IndexError, ValueError) as error:

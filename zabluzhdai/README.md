@@ -16,7 +16,7 @@ cd service
 docker compose up -d
 ```
 
-Готово. Веб — `http://localhost:30300`, ClickHouse — `http://localhost:30900`.
+Готово. Веб — `http://localhost:7777`, ClickHouse — `http://localhost:8123`.
 Подробности и KIND-вариант — в [`service/docs/DEPLOY.md`](service/docs/DEPLOY.md).
 
 ## Деплой: сборка архива
@@ -70,9 +70,9 @@ CPU), а «облачную» инфраструктуру (EC2 + IMDS + User Da
 
 ```
         ┌──────────────────────── docker compose (service/) ───────────────────────┐
- :30300 │  web (Express 5)  ─────────────►  llm (llama.cpp + gemma-3-270m)         │
+  :7777 │  web (Express 5)  ─────────────►  llm (llama.cpp + gemma-3-270m)         │
         │    │        │        │                                                   │
- :30900 │    │        │        └──────────►  floci (EC2 + IMDS)                    │
+  :8123 │    │        │        └──────────►  floci (EC2 + IMDS)                    │
 (V1)    │    │        └── (чаты/сообщения)                                        │
         │    ▼                                                                     │
         │  clickhouse (без пароля)                                                 │
