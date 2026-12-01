@@ -19,6 +19,24 @@ docker compose up -d
 Готово. Веб — `http://localhost:30300`, ClickHouse — `http://localhost:30900`.
 Подробности и KIND-вариант — в [`service/docs/DEPLOY.md`](service/docs/DEPLOY.md).
 
+## Деплой: сборка архива
+
+Для развёртывания сервиса на игровом хосте сначала соберите поставку скриптом:
+
+```bash
+bash service/scripts/make-archive.sh
+```
+
+На выходе — `zabluzhdai.tar.gz` (внутри одна папка `zabluzhdai/`, только файлы
+сервиса: без `docs/`, `test/`, `*.md` и кэшей; модель включается всегда).
+Дальше на целевом хосте:
+
+```bash
+tar -xzf zabluzhdai.tar.gz
+cd zabluzhdai
+docker compose up -d
+```
+
 ## Структура репозитория
 
 ```
