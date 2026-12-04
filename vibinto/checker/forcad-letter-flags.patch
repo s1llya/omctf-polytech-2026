@@ -1,0 +1,12 @@
+diff --git a/backend/lib/models/flag.py b/backend/lib/models/flag.py
+--- a/backend/lib/models/flag.py
++++ b/backend/lib/models/flag.py
+@@ -5,7 +5,7 @@
+ 
+ from .base import BaseModel
+ 
+-ALPHABET = string.ascii_uppercase + string.digits
++ALPHABET = string.ascii_letters
+ 
+ 
+ class Flag(BaseModel):

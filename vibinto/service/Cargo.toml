@@ -1,0 +1,16 @@
+[package]
+name = "vibinto"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+argon2 = "0.5"
+axum = "0.8"
+include_dir = "0.7"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "postgres", "migrate", "macros"] }
+tokio = { version = "1", features = ["full"] }
+

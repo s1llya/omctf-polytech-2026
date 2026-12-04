@@ -1,0 +1,10 @@
+# Merge this entry into the tasks section of ForcAD config.yml.
+# Place 1 = private note, place 2 = secret bio of a profile whose id % 7 == 0.
+tasks:
+  - name: vibinto
+    checker: vibinto/checker.py
+    checker_timeout: 40
+    checker_type: pfr
+    places: 2
+    puts: 2
+    gets: 2

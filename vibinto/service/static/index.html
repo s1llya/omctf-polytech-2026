@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Vibinto — знакомства</title>
+  <link rel="icon" href="/logo.png" type="image/png">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/app.css?v=2">
+</head>
+<body class="auth-pending">
+  <div class="app">
+    <aside id="left-pane" class="side" aria-label="Список чатов">
+      <div class="sidebar-toolbar">
+        <button id="sidebar-toggle" class="icon-button" type="button" aria-label="Меню" aria-expanded="false"><span class="hamburger" aria-hidden="true"></span></button>
+        <label class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="sidebar-search" type="search" placeholder="Поиск" autocomplete="off" aria-label="Поиск чатов"></label>
+      </div>
+      <div id="sidebar-popup" class="sidebar-popup" aria-label="Меню аккаунта" hidden>
+        <div class="drawer-profile">
+          <button class="drawer-account" type="button" data-popup="account">
+            <img id="menu-profile-avatar" src="/logo.png" alt="Моя фотография">
+            <strong id="menu-profile-name">Мой аккаунт</strong>
+            <span id="menu-profile-login"></span>
+          </button>
+          <button id="sidebar-menu-close" class="drawer-close" type="button" aria-label="Закрыть меню">✕</button>
+        </div>
+        <nav class="drawer-navigation" aria-label="Действия аккаунта">
+          <button type="button" data-popup="account"><svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Настройки аккаунта</span></button>
+          <button type="button" data-popup="chats"><svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8h8M8 12h6"/></svg><span>Чаты</span></button>
+          <button type="button" data-popup="photo"><svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12" r="4"/><path d="m8 5 1-3h6l1 3"/></svg><span>Изменить фото</span></button>
+          <button id="theme-toggle" type="button" data-popup="theme" role="switch" aria-checked="false"><svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><span>Ночная тема</span><span class="theme-switch" aria-hidden="true"></span></button>
+          <button type="button" data-popup="logout"><svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5M10 12h11m-4-4 4 4-4 4"/></svg><span>Выйти</span></button>
+        </nav>
+        <div class="drawer-footer"><img src="/logo.png" alt="">Vibinto<span>Китай-город · 2026</span></div>
+      </div>
+      <div class="sidebar-heading">Чаты <span class="sidebar-heading-mark">VIBINTO</span></div>
+      <button id="sidebar-bot" class="sidebar-chat bot-chat selected" type="button">
+        <span class="sidebar-avatar bot-mark" aria-hidden="true"><img src="/logo.png" alt=""></span>
+        <span class="sidebar-chat-copy"><strong>Vibinto</strong><small>бот знакомств · начать вечер</small></span>
+        <span class="pin-mark" aria-label="Закреплён">⌁</span>
+      </button>
+      <div id="sidebar-chats" class="sidebar-chats" aria-label="Личные чаты"></div>
+      <div class="sidebar-footer"><div id="account-pill" class="account-pill"></div><button id="logout" class="logout-button" type="button" hidden>Выйти</button></div>
+    </aside>
+
+    <main class="conversation" aria-label="Переписка">
+      <header class="conversation-head">
+        <button class="mobile-back icon-button" type="button" data-action="open-sidebar" aria-label="Открыть чаты">☰</button>
+        <span class="header-avatar bot-mark" aria-hidden="true"><img src="/logo.png" alt=""></span>
+        <span class="room-heading"><strong id="room-title">Vibinto</strong><small id="room-subtitle">бот знакомств · в сети</small></span>
+        <button id="right-open" class="icon-button details-trigger" type="button" aria-label="Эмодзи и стикеры" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M8.5 9h.01M15.5 9h.01"/></svg></button>
+      </header>
+      <div id="thread" class="thread" aria-live="polite"></div>
+      <div id="composer" class="composer" hidden>
+        <button id="bot-menu-toggle" class="bot-menu-toggle" type="button" aria-expanded="true">Меню</button>
+        <button id="continue-feed" class="bot-menu-toggle" type="button" hidden>Продолжить смотреть</button>
+        <button id="sticker-toggle" class="icon-button sticker-trigger" type="button" aria-label="Стикеры" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M8.5 9h.01M15.5 9h.01"/></svg></button>
+        <input id="message-input" maxlength="4000" placeholder="Сообщение" autocomplete="off" aria-label="Сообщение">
+        <button id="send-message" class="send-button" type="button" aria-label="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 19 9-19 9 4-9-4-9Zm4 9h15"/></svg></button>
+      </div>
+      <div id="menu" class="menu" hidden>
+        <button data-nav="feed" type="button">Поиск грязнулек</button>
+        <button data-nav="profile" type="button">Моя анкета</button>
+        <button data-nav="admins" type="button">Админы</button>
+        <button id="all-profiles" data-nav="all-profiles" type="button" hidden>Все анкеты</button>
+      </div>
+    </main>
+
+    <aside id="right-panel" class="right-panel media-panel" aria-label="Эмодзи, стикеры и GIF">
+      <div class="media-tabs" role="tablist" aria-label="Тип вложения">
+        <button type="button" id="tab-emoji" role="tab" aria-selected="false" aria-controls="media-content" data-media-tab="emoji">Эмодзи</button>
+        <button type="button" id="tab-sticker" role="tab" aria-selected="true" aria-controls="media-content" data-media-tab="sticker">Стикеры</button>
+        <button type="button" id="tab-gif" role="tab" aria-selected="false" aria-controls="media-content" data-media-tab="gif">GIF</button>
+      </div>
+      <label class="media-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="media-search" type="search" placeholder="Поиск" aria-label="Поиск эмодзи и стикеров"></label>
+      <div id="media-content" class="media-content" role="tabpanel" aria-labelledby="tab-sticker"></div>
+      <div class="media-footer"><span id="media-hint">Выбери стикер</span><button id="right-close" class="icon-button" type="button" aria-label="Скрыть панель">✕</button></div>
+    </aside>
+    <button class="panel-scrim" type="button" data-action="close-panels" aria-label="Закрыть панель"></button>
+  </div>
+  <dialog id="account-settings" class="account-settings" aria-labelledby="account-settings-title">
+    <header><h2 id="account-settings-title">Настройки аккаунта</h2><button id="account-settings-close" class="icon-button" type="button" aria-label="Закрыть настройки">✕</button></header>
+    <div class="account-settings-identity"><img id="account-settings-avatar" alt="Ваш аватар"><strong id="account-settings-name"></strong><span>Личный аккаунт</span></div>
+    <section class="account-settings-section"><label for="account-settings-login">Имя пользователя</label><input id="account-settings-login" readonly><p>По этому имени вы входите в мессенджер.</p></section>
+    <section class="account-settings-section"><label class="account-photo-button" for="account-settings-photo">Изменить фотографию</label><input id="account-settings-photo" type="file" accept="image/jpeg,image/png,image/webp" hidden><p>JPG, PNG или WebP. Фото будет сжато автоматически.</p><p id="account-settings-status" role="status"></p></section>
+  </dialog>
+  <script src="/app.js?v=2" defer></script>
+</body>
+</html>

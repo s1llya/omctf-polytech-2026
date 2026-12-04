@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fb">
+  <title>Регистрация — Vibinto</title>
+  <link rel="icon" href="/logo.png" type="image/png">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/auth.css?v=2">
+</head>
+<body data-auth-mode="register">
+  <main class="auth-shell">
+    <section class="auth-panel" aria-labelledby="auth-title">
+      <div class="brand-orb" aria-hidden="true"><img src="/logo.png" alt=""></div>
+      <div class="brand-name">Vibinto</div>
+      <h1 id="auth-title">Создать аккаунт</h1>
+      <p class="auth-copy">Придумай логин и пароль. Анкету заполнишь в чате с ботом.</p>
+      <form id="auth-form" class="auth-form">
+        <label for="login">Логин</label>
+        <input id="login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" pattern="[A-Za-z0-9_$]+" title="Латинские буквы, цифры, _ или $" required autofocus>
+        <p class="field-hint">Латинские буквы, цифры, _ и $</p>
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" maxlength="256" required>
+        <p id="auth-error" class="auth-error" role="alert" hidden></p>
+        <button id="auth-submit" class="auth-submit" type="submit">Зарегистрироваться</button>
+      </form>
+      <p class="auth-switch">Уже есть аккаунт? <a id="auth-alternate" href="/login">Войти</a></p>
+    </section>
+    <p class="auth-foot">Vibinto · твоя история начинается здесь</p>
+  </main>
+  <script src="/auth.js?v=2" defer></script>
+</body>
+</html>

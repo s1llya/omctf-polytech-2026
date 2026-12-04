@@ -1,0 +1,6 @@
+/service/target/
+/service/.env
+/.playwright-cli/
+**/__pycache__/
+*.pyc
+/vibinto.tar.gz

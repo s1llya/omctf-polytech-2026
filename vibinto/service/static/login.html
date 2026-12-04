@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fb">
+  <title>Вход — Vibinto</title>
+  <link rel="icon" href="/logo.png" type="image/png">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/auth.css?v=2">
+</head>
+<body data-auth-mode="login">
+  <main class="auth-shell">
+    <section class="auth-panel" aria-labelledby="auth-title">
+      <div class="brand-orb" aria-hidden="true"><img src="/logo.png" alt=""></div>
+      <div class="brand-name">Vibinto</div>
+      <h1 id="auth-title">Войти в Vibinto</h1>
+      <p class="auth-copy">Продолжи общение там, где остановился.</p>
+      <form id="auth-form" class="auth-form">
+        <label for="login">Логин</label>
+        <input id="login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required autofocus>
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+        <p id="auth-error" class="auth-error" role="alert" hidden></p>
+        <button id="auth-submit" class="auth-submit" type="submit">Войти</button>
+      </form>
+      <p class="auth-switch">Ещё нет аккаунта? <a id="auth-alternate" href="/register">Зарегистрироваться</a></p>
+    </section>
+    <p class="auth-foot">Vibinto · твои переписки ждут тебя</p>
+  </main>
+  <script src="/auth.js?v=2" defer></script>
+</body>
+</html>

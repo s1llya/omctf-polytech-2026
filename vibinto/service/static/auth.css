@@ -1,0 +1,52 @@
+@font-face{font-family:"Vibinto Roboto";src:url("/roboto.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+:root{font-family:"Vibinto Roboto",Roboto,"Segoe UI",sans-serif;color:#182533;background:#f6f8fb;font-synthesis:none}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{min-height:100dvh;background:radial-gradient(circle at 50% -18%,#dfeeff 0,#f6f8fb 48%,#f6f8fb 100%)}
+button,input{font:inherit}
+button{cursor:pointer}
+.auth-shell{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:25px;padding:36px 16px}
+.auth-panel{width:min(100%,420px);padding:40px 42px 32px;background:#fff;border:1px solid #e8edf2;border-radius:22px;box-shadow:0 12px 45px #4c6c8b13;text-align:center}
+.brand-orb{display:grid;place-items:center;width:88px;height:88px;margin:0 auto 15px;border-radius:50%;overflow:hidden;background:#bc4249;box-shadow:0 12px 25px #92323830}
+.brand-orb img{display:block;width:100%;height:100%;object-fit:cover}
+.brand-name{font-weight:500;font-size:17px;letter-spacing:.01em;color:#3b92dc}
+h1{font-size:27px;line-height:1.2;font-weight:500;letter-spacing:-.025em;margin:28px 0 8px}
+.auth-copy{margin:0 auto 28px;color:#7a8a99;font-size:15px;line-height:1.45;max-width:290px}
+.auth-form{display:flex;flex-direction:column;text-align:left}
+.auth-form label{margin:0 0 7px;color:#536879;font-size:13px;font-weight:500}
+.auth-form input{width:100%;height:52px;padding:0 15px;margin-bottom:19px;border:1px solid #d5dfe8;border-radius:11px;background:#fff;color:#182533;outline:0;transition:border-color .15s,box-shadow .15s}
+.auth-form input:hover{border-color:#a9c5dc}
+.auth-form input:focus{border-color:#3997e6;box-shadow:0 0 0 3px #3997e61a}
+.auth-form .field-hint{margin:-12px 0 18px;font-size:12px;color:#90a0ae}
+.auth-error{margin:0 0 14px;padding:10px 12px;border-radius:9px;background:#fff0ef;color:#a43b35;font-size:13px;line-height:1.35}
+.auth-error[hidden]{display:none}
+.auth-submit{width:100%;min-height:50px;margin-top:3px;border:0;border-radius:10px;background:#3390ec;color:#fff;font-weight:500;font-size:15px;transition:background .15s,transform .15s}
+.auth-submit:hover{background:#237dd3}
+.auth-submit:active{transform:translateY(1px)}
+.auth-submit:disabled{opacity:.65;cursor:wait}
+.auth-switch{margin:23px 0 0;color:#7a8998;font-size:14px}
+.auth-switch a{color:#338ede;font-weight:500;text-decoration:none}
+.auth-switch a:hover{text-decoration:underline}
+.auth-foot{margin:0;color:#a1afbb;font-size:12px;text-align:center}
+@media(max-width:520px){body{background:#fff}.auth-shell{justify-content:flex-start;padding:clamp(54px,12vh,110px) 25px 28px;gap:18px}.auth-panel{width:100%;padding:0;border:0;border-radius:0;box-shadow:none}.brand-orb{width:80px;height:80px;font-size:48px}h1{font-size:25px;margin-top:27px}.auth-copy{margin-bottom:28px}.auth-foot{margin-top:auto}}
+
+:root[data-theme=dark]{background:#0e1621;color:#e4ebf2}
+[data-theme=dark] body{background:#0e1621}
+[data-theme=dark] .auth-panel{background:#17212b;border-color:#263747;box-shadow:none}
+[data-theme=dark] .auth-form input{background:#17212b;border-color:#344454;color:#e4ebf2}
+[data-theme=dark] .auth-copy,[data-theme=dark] .auth-form label,[data-theme=dark] .auth-switch{color:#94a6b5}
+@media(max-width:520px){[data-theme=dark] .auth-panel{background:transparent}}
+
+/* Calm entry screen with the same interaction language as the messenger. */
+.auth-panel{border:0;border-radius:16px;box-shadow:0 18px 65px #243d5412;padding:44px 42px 36px}
+.auth-copy{color:#617589;line-height:1.6}
+.auth-foot{color:#617589}
+.auth-form input::placeholder{color:#617589}
+.auth-submit{background:#2685d5;transition:background-color 140ms ease,transform 120ms cubic-bezier(.23,1,.32,1)}
+.auth-submit:active{transform:scale(.98)}
+.auth-panel{transition:opacity 240ms ease,transform 280ms cubic-bezier(.23,1,.32,1)}
+@starting-style{.auth-panel{opacity:0;transform:translateY(10px)}}
+::selection{background:#3390ec44}
+input{caret-color:#2685d5}
+a:focus-visible,button:focus-visible{outline:2px solid #2685d5;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

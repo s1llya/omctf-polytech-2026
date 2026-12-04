@@ -1,0 +1,5 @@
+FROM --platform=linux/amd64 debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libssl3 && rm -rf /var/lib/apt/lists/*
+COPY dist/vibinto /usr/local/bin/vibinto
+EXPOSE 8080
+CMD ["/usr/local/bin/vibinto"]

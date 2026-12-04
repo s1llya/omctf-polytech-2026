@@ -1,0 +1,30 @@
+name: vibe_ludka
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vibinto
+      POSTGRES_PASSWORD: vibinto
+      POSTGRES_DB: vibinto
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vibinto -d vibinto"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://vibinto:vibinto@db:5432/vibinto
+      PORT: 8080
+      # Training default: admin atl$$$ / iloveyou. Override for real events.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD-iloveyou}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+volumes:
+  pgdata:

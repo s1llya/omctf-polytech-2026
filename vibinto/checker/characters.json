@@ -1,0 +1,142 @@
+[
+  {
+    "display_name": "Лера",
+    "nick": "gloomka$$404",
+    "age": 20,
+    "description": "gloomka$$404 — записываю шум последнего трамвая, потом зачем-то добавляю бас.",
+    "photo_id": 1
+  },
+  {
+    "display_name": "Маша",
+    "nick": "masha$$wav",
+    "age": 19,
+    "description": "masha$$wav — ищу реверберацию во дворах Китай-города и фотографирую свет в мокрых окнах.",
+    "photo_id": 2
+  },
+  {
+    "display_name": "Соня",
+    "nick": "s0nya_404",
+    "age": 18,
+    "description": "s0nya_404 — клею звёзды на старый синтезатор и гуляю у Солянки после дождя.",
+    "photo_id": 13
+  },
+  {
+    "display_name": "Тая",
+    "nick": "taya$$$",
+    "age": 18,
+    "description": "taya$$$ — делаю биты из щелчков турникета, собираю значки с блошки.",
+    "photo_id": 3
+  },
+  {
+    "display_name": "Ася",
+    "nick": "asya$$void",
+    "age": 19,
+    "description": "asya$$void — у меня фиолетовая чёлка, плёнка в кармане и плейлист на четыре утра.",
+    "photo_id": 5
+  },
+  {
+    "display_name": "Даша",
+    "nick": "dasha_404$$",
+    "age": 18,
+    "description": "dasha_404$$ — снимаю вывески на закате и постоянно теряю второй наушник.",
+    "photo_id": 6
+  },
+  {
+    "display_name": "Мила",
+    "nick": "milky$$fuzz",
+    "age": 20,
+    "description": "milky$$fuzz — расписываю джинсовки и пою шёпотом на лестнице у Маросейки.",
+    "photo_id": 10
+  },
+  {
+    "display_name": "Рина",
+    "nick": "rina$$exe",
+    "age": 20,
+    "description": "rina$$exe — рисую карты ночных прогулок, обесцвечиваю волосы и люблю драм-машины.",
+    "photo_id": 8
+  },
+  {
+    "display_name": "Ира",
+    "nick": "ira_ghoul404",
+    "age": 19,
+    "description": "ira_ghoul404 — ношу зелёную футболку поверх старой сетки и слушаю город с крыши.",
+    "photo_id": 14
+  },
+  {
+    "display_name": "Кира",
+    "nick": "kira$$404hz",
+    "age": 20,
+    "description": "kira$$404hz — коллекционирую кассеты, ношу тёмные очки и спорю с метрономом.",
+    "photo_id": 9
+  },
+  {
+    "display_name": "Ника",
+    "nick": "n1ka$$grave",
+    "age": 18,
+    "description": "n1ka$$grave — оставляю мелом маленькие луны возле кофеен и пишу тихий хип-хоп.",
+    "photo_id": 11
+  },
+  {
+    "display_name": "Яна",
+    "nick": "yana_404$$",
+    "age": 20,
+    "description": "yana_404$$ — в моём рюкзаке драм-пэд и фотоаппарат; ищу синий свет в переулках.",
+    "photo_id": 7
+  },
+  {
+    "display_name": "Варя",
+    "nick": "varia$$vhs",
+    "age": 20,
+    "description": "varia$$vhs — переснимаю сны на старую камеру, обожаю неон и зелёные волосы.",
+    "photo_id": 4
+  },
+  {
+    "display_name": "Лея",
+    "nick": "lea$$lowfi",
+    "age": 20,
+    "description": "lea$$lowfi — собираю мелодии из шороха листвы у Яузских ворот и старых пианино.",
+    "photo_id": 15
+  },
+  {
+    "display_name": "Злата",
+    "nick": "zlata$$static",
+    "age": 19,
+    "description": "zlata$$static — крашу прядь в синий, чиню винтажные куртки и люблю ночной троллейбус.",
+    "photo_id": 17
+  },
+  {
+    "display_name": "Полина",
+    "nick": "pltn$$cloud",
+    "age": 19,
+    "description": "pltn$$cloud — у меня полосатый свитер, блокнот с рифмами и привычка считать фонари.",
+    "photo_id": 12
+  },
+  {
+    "display_name": "Эля",
+    "nick": "elya_404$$",
+    "age": 18,
+    "description": "elya_404$$ — играю на басу в подвале, ношу кольца из барахолки и снимаю туман.",
+    "photo_id": 16
+  },
+  {
+    "display_name": "Фая",
+    "nick": "faya$$night",
+    "age": 18,
+    "description": "faya$$night — пишу эмбиент из объявлений остановок, узнаешь меня по синей бандане.",
+    "photo_id": 19
+  },
+  {
+    "display_name": "Рита",
+    "nick": "rita$$rust",
+    "age": 20,
+    "description": "rita$$rust — делаю коллажи из билетов, хожу в огромных ботинках и ловлю эхо арок.",
+    "photo_id": 18
+  },
+  {
+    "display_name": "Геля",
+    "nick": "gelya_404$$",
+    "age": 19,
+    "description": "gelya_404$$ — паяю педали эффектов, ношу серую косуху и ищу идеальный шум дождя.",
+    "photo_id": 20
+  }
+]
