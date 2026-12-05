@@ -21,7 +21,7 @@ echo "chat: ${CHAT}"
 
 echo "== ask ББМ =="
 curl -s -X POST "${BASE}/api/chats/${CHAT}/messages" -H "authorization: Bearer ${TOKEN}" \
-  -H 'content-type: application/json' -d '{"content":"Что такое флаг?"}' | head -c 400; echo
+  -H 'content-type: application/json' -d '{"content":"Что такое HTTP?"}' | head -c 400; echo
 
-echo "== clickhouse reachable (V1) =="
+echo "== clickhouse reachable =="
 curl -s "http://${NODE_IP}:8123/?query=SELECT%201" ; echo
